@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1426">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
-<meta name="app-version" content="2026.11.27.11">
+<meta name="app-version" content="2026.11.27.12">
 <script>
 // Kendini güncelleme: kayıtlı (indirilmiş) sürüm bu dosyadakinden yeniyse onu çalıştırır; açılmazsa 9 sn sonra eski sürüme döner.
 (function(){
@@ -272,6 +272,7 @@ html:not([data-scene=plain]) .tv .cover{background-image:var(--scene-cover);back
 @media(min-width:650px){.appearance-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #qrModal{z-index:225}
 #qrImage svg{display:block;width:100%;height:auto}
+#streamQuality{padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--p);color:var(--mu);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -307,6 +308,7 @@ html:not([data-scene=plain]) .tv .cover{background-image:var(--scene-cover);back
     <div class="fsctl"><button type="button" id="fPrev">⏮</button><button type="button" id="fPlay">▶</button><button type="button" id="fNext">⏭</button></div>
    </div>
   </div>
+  <div id="streamQuality" role="status" aria-live="polite">Yayın bilgisi: Henüz kanal seçilmedi.</div>
   <div class="controls">
    <button type="button" class="ctl" id="prev" aria-label="Önceki">⏮</button>
    <button type="button" class="ctl play" id="play" aria-label="Oynat / Duraklat">▶</button>
@@ -369,6 +371,8 @@ html:not([data-scene=plain]) .tv .cover{background-image:var(--scene-cover);back
   <label class="tg"><input type="checkbox" id="u_check"> Program açılınca (saatte en çok bir kez) yeni sürümü kontrol et</label>
   <label class="tg"><input type="checkbox" id="u_apply"> Yeni sürüm bulununca otomatik uygula (müzik çalmıyorsa)</label>
   <div class="sh2">GENEL AYARLAR</div>
+  <label class="tg"><input type="checkbox" id="o_hq"> Yüksek kaliteli yayın tercih et</label>
+  <div class="note">Listede aynı adla bulunan uyumlu radyo yayınları arasında daha yüksek bit hızlı ve AAC yayınları tercih eder. Çalışan adresler yedek olarak korunur. Düşük kaliteli sesi WAV/PCM'ye dönüştürerek iyileştirmez.</div>
   <label class="tg"><input type="checkbox" id="o_logos"> Liste ve kapakta radyo/TV logolarını göster (düşük bellekli ekranda kapalı kalması önerilir)</label>
   <label class="tg"><input type="checkbox" id="o_ms"> Araç / direksiyon medya düğmeleri ve medya bilgisi (değişiklik yeniden açılışta geçerli olur)</label>
   <div class="note" id="updMsg"></div>
@@ -501,7 +505,7 @@ const video = $('#video'), tv = $('#tv'), search = $('#search');
 /* ---- Tanı kaydı: hatalar, ağ ve oynatma olayları (bir sonraki açılışta da okunabilir) ---- */
 // Düşük bellekli araç ekranı (örn. 2 GB, Android WebView): uzak logoları yükleme, ağır işleri azalt
 const LITE = !!((navigator.deviceMemory && navigator.deviceMemory <= 2) || /Dalvik/i.test(navigator.userAgent));
-const OPT = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('halil_tv_opts') || '{}') || {}; } catch(e){} return {logos: typeof o.logos === 'boolean' ? o.logos : !LITE, ms: typeof o.ms === 'boolean' ? o.ms : true}; })();
+const OPT = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('halil_tv_opts') || '{}') || {}; } catch(e){} return {hq:typeof o.hq === 'boolean' ? o.hq : false, logos: typeof o.logos === 'boolean' ? o.logos : !LITE, ms: typeof o.ms === 'boolean' ? o.ms : true}; })();
 const saveOpt = () => { try { localStorage.setItem('halil_tv_opts', JSON.stringify(OPT)); } catch(e){} };
 const T_OPEN = Date.now(), LOGS = [];
 const PREVLOG = (() => { try { return JSON.parse(localStorage.getItem('halil_tv_log') || '[]'); } catch(e) { return []; } })();
@@ -612,11 +616,42 @@ function showNow(){
   } catch(e){} }
 }
 let skipDir = 0, skipLeft = 0;
-function playItem(it, list, i, keep){ if (!keep) skipDir = 0; if (list) { queue = list; qIdx = i; } current = it; try { LS.set('halil_tv_last', JSON.stringify(it)); } catch(e){} logEv('oynat', it.name + ' @ ' + hostOf(it.src && it.src[0] || '')); srcIdx = 0; showNow(); loadStream(); }
+
+function qualityRank(it){
+ const meta=it.audioMeta||{},codec=String(meta.codec||'').toUpperCase();
+ const mime=CODEC_MIME[codec];
+ const supported=!mime||!!video.canPlayType(mime);
+ if(!supported)return -100000;
+ const url=(it.src||[])[0]||'';
+ if(location.protocol==='https:'&&/^http:/.test(url))return -90000;
+ return (Number(meta.bitrate)||0)+(codec.includes('AAC')?64:0)+(it._sc||0)*8;
+}
+function qualitySelect(it){
+ if(it.type!=='radio')return it;
+ if(!OPT.hq)return it.originalSrc?Object.assign({},it,{src:it.originalSrc.slice()}):it;
+ const original=it.originalSrc||it.src;
+ const candidates=[it].concat(res,FAVS).filter(x=>x&&x.type==='radio'&&fold(x.name).trim()===fold(it.name).trim());
+ candidates.sort((a,b)=>qualityRank(b)-qualityRank(a));
+ const sources=[],meta={};
+ candidates.forEach(x=>(x.src||[]).forEach(url=>{if(!sources.includes(url))sources.push(url);if(x.sourceMeta&&x.sourceMeta[url])meta[url]=x.sourceMeta[url];else if(x.audioMeta)meta[url]=x.audioMeta;}));
+ original.forEach(url=>{if(!sources.includes(url))sources.push(url);});
+ return Object.assign({},it,{src:sources,sourceMeta:meta,originalSrc:original.slice()});
+}
+function qualityInfo(){
+ const panel=$('#streamQuality');
+ if(!current){panel.textContent='Yayın bilgisi: Henüz kanal seçilmedi.';return;}
+ const url=current.src&&current.src[srcIdx]||'';
+ const meta=current.sourceMeta&&current.sourceMeta[url]||current.audioMeta||{};
+ const codec=meta.codec||'bilinmiyor',rate=+meta.bitrate>0?meta.bitrate+' kbps':'bilinmiyor';
+ panel.textContent=(current.type==='radio'?'📻 Radyo':'📺 TV')+' · Ses biçimi: '+codec+' · Bit hızı: '+rate+' · Örnekleme hızı: bilinmiyor · Kaliteli yayın tercihi: '+(OPT.hq?'açık':'kapalı')+(srcIdx>0?' · Yedek bağlantı':'')+' · Bilgiler kaynak bildirimi; ölçüm değildir.';
+}
+
+function playItem(it, list, i, keep){ it = qualitySelect(it); if (!keep) skipDir = 0; if (list) { queue = list; qIdx = i; } current = it; try { LS.set('halil_tv_last', JSON.stringify(it)); } catch(e){} logEv('oynat', it.name + ' @ ' + hostOf(it.src && it.src[0] || '')); srcIdx = 0; showNow(); loadStream(); }
 function loadStream(){
   const it = current; if (!it || !it.src || !it.src.length) return;
   destroy(); const my = token;
   if (!online) { setPlaying(false); $('#live').textContent = 'BAĞLANTI YOK'; return toast('⚠ İnternet bağlantısı yok'); }
+  qualityInfo();
   const url = it.src[srcIdx], fail = () => { if (my === token) { logEv('yayın-hata', it.name + ' @ ' + hostOf(url) + ' ' + memNow() + (video.error ? ' kod ' + video.error.code + (video.error.message ? ' ' + String(video.error.message).slice(0, 50) : '') : '')); tryNext(); } };
   loading(true); $('#live').textContent = 'BAĞLANIYOR';
   setTimeout(() => { if (my === token && video.paused && !video.currentTime) tryNext(); }, 20000);
@@ -777,7 +812,7 @@ function mapStation(s){
   const u = s.url_resolved || s.url; if (!u || !okUrl(u) || +s.ssl_error === 1) return null;
   const src = [u]; try { const x = new URL(u); if ((x.pathname === '/' || x.pathname === '') && !x.search) src.push(u.replace(/\/?$/, '/;')); } catch(e){}   // Shoutcast kök adresi: ";" ekli yedek
   const sc = stationScore(u, s), meta = [s.codec ? String(s.codec).toUpperCase() + (+s.bitrate ? ' ' + s.bitrate + 'k' : '') : '', s.tags ? s.tags.split(',').slice(0, 2).join(', ') : ''].filter(Boolean).join(' · ');
-  const it = {id:'radio_' + s.stationuuid, type:'radio', name:(s.name || 'Radyo').trim(), sub:'Türkiye FM' + (meta ? ' · ' + meta : '') + (sc < 2 ? ' · ⚠ eski tip yayın' : ''), img:s.favicon || '', ab:'FM', src};
+  const it = {id:'radio_' + s.stationuuid, type:'radio', name:(s.name || 'Radyo').trim(), sub:'Türkiye FM' + (meta ? ' · ' + meta : '') + (sc < 2 ? ' · ⚠ eski tip yayın' : ''), img:s.favicon || '', ab:'FM', src, audioMeta:{codec:String(s.codec||'').toUpperCase(),bitrate:+s.bitrate||0}, sourceMeta:Object.fromEntries(src.map(url=>[url,{codec:String(s.codec||'').toUpperCase(),bitrate:+s.bitrate||0}]))};
   Object.defineProperty(it, '_sc', {value:sc, enumerable:false});          // yalnızca sıralama için (favorilere kaydedilmez)
   return it;
 }
@@ -790,7 +825,7 @@ async function sRadio(q, partial){
   const got = await Promise.allSettled(jobs), seen = new Set(), out = [];
   const add = s => { if (!s || seen.has(s.stationuuid)) return; const it = mapStation(s); if (it) { seen.add(s.stationuuid); out.push(it); } };
   got.forEach(x => { if (x.status === 'fulfilled') x.value.forEach(add); });
-  const byScore = () => out.sort((a, b) => (b._sc || 0) - (a._sc || 0));   // sorunsuz yayınlar önce (sıralama kararlı: popülerlik korunur)
+  const byScore = () => out.sort((a, b) => OPT.hq ? qualityRank(b)-qualityRank(a) : (b._sc || 0) - (a._sc || 0));   // sorunsuz yayınlar önce (sıralama kararlı: popülerlik korunur)
   if (!q) { if (got.every(x => x.status === 'rejected')) throw got[0].reason; return byScore().slice(0, 40); }
   if (LITE && out.length < 8) local = loadTRRadios().catch(() => null);
   if (out.length && partial) partial(byScore().slice(0, lim));
@@ -879,7 +914,7 @@ $('#play').onclick = () => {
   if (!hls && !video.getAttribute('src')) return loadStream();
   if (video.paused) { video.play().catch(() => {}); setPlaying(true); } else { video.pause(); setPlaying(false); $('#live').textContent = 'DURDU'; }
 };
-$('#stop').onclick = () => { destroy(); setPlaying(false); $('#live').textContent = 'DURDU'; };
+$('#stop').onclick = () => { destroy(); setPlaying(false); $('#live').textContent = 'DURDU'; qualityInfo(); $('#streamQuality').textContent += ' · Yayın durduruldu.'; };
 $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
 video.volume = .85;
 $('#volume').oninput = e => { video.volume = e.target.value / 100; $('#voltxt').textContent = e.target.value + '%'; };
@@ -1295,7 +1330,7 @@ function applyUpdate(force){
 }
 const updSet = $('#updSet');
 $('#updBtn').onclick = () => {
-  $('#updUrl').value = UPD.url; $('#o_logos').checked = OPT.logos; $('#o_ms').checked = OPT.ms; $('#u_check').checked = UPD.check; $('#u_apply').checked = UPD.apply;
+  $('#updUrl').value = UPD.url; $('#o_hq').checked = OPT.hq; $('#o_logos').checked = OPT.logos; $('#o_ms').checked = OPT.ms; $('#u_check').checked = UPD.check; $('#u_apply').checked = UPD.apply;
   $('#updInfo').textContent = 'Sürüm: ' + APP_VERSION + ' · kaynak: ' + srcLabel() + (UPD.last ? ' · son kontrol: ' + new Date(UPD.last).toLocaleString('tr-TR') : '');
   updMsg(pendUpd ? '⬇ Yeni sürüm hazır: ' + pendUpd.ver : ''); $('#updGo').disabled = !pendUpd; updSet.classList.add('show'); kbT = $('#updUrl');
   if (UPD.url && !pendUpd && Date.now() - UPD.last > 30000) checkUpdate(true, true);       // pencereyi açınca kendiliğinden kontrol (uygulamadan)
@@ -1304,6 +1339,7 @@ const updClose = () => { kbClose(); updSet.classList.remove('show'); kbT = searc
 $('#updClose').onclick = updClose; updSet.addEventListener('click', e => { if (e.target === updSet) updClose(); });
 $('#updKb').onclick = () => { if (kbOn) kbClose(); else { kbT = $('#updUrl'); kbOpen(); } };
 const updRead = () => { UPD.url = toRaw($('#updUrl').value) || DEFAULT_UPD_URL; $('#updUrl').value = UPD.url; UPD.check = $('#u_check').checked; UPD.apply = $('#u_apply').checked; saveUpd(); };
+$('#o_hq').onchange = () => {OPT.hq=$('#o_hq').checked;saveOpt();qualityInfo();updMsg('Kaliteli yayın tercihi '+(OPT.hq?'açıldı':'kapatıldı')+'. Bir sonraki kanal açılışında uygulanır. Mevcut yayın kesilmez.');};
 $('#o_logos').onchange = () => { OPT.logos = $('#o_logos').checked; saveOpt(); render(); if ($('#favs').classList.contains('show')) fvRender(); updMsg('Logolar ' + (OPT.logos ? 'açıldı.' : 'kapatıldı.')); };
 $('#o_ms').onchange = () => { OPT.ms = $('#o_ms').checked; saveOpt(); updMsg('Medya düğmeleri ' + (OPT.ms ? 'açık' : 'kapalı') + ': uygulamayı yeniden açınca geçerli olur.'); };
 $('#u_check').onchange = () => { updRead(); if (UPD.check) checkUpdate(true, true); else updMsg('Açılışta otomatik kontrol kapatıldı.'); };                 // işaretleyince hemen algıla
