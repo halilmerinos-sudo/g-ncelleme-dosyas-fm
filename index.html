@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1426">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
-<meta name="app-version" content="2026.11.27.09">
+<meta name="app-version" content="2026.11.27.11">
 <script>
 // Kendini güncelleme: kayıtlı (indirilmiş) sürüm bu dosyadakinden yeniyse onu çalıştırır; açılmazsa 9 sn sonra eski sürüme döner.
 (function(){
@@ -250,6 +250,28 @@ html.kbopen .modal{padding-bottom:var(--kbh,260px)}
 #dailyPopup .box{width:min(820px,100%);text-align:center}
 #dailyPopup[data-position=top]{align-items:flex-start}
 #dailyPopup[data-position=bottom]{align-items:flex-end}
+
+html[data-theme=forest]{--bg:#071a16;--p:#102b24;--p2:#1b3b31;--ln:#396355;--tx:#eaf9f1;--mu:#a1c7b5;--a:#a7e2ad;--c:#7bd8cd;--g:#b7f088;--r:#ff9caa;--ink:#071a16}
+html[data-theme=violet]{--bg:#140e25;--p:#251a3c;--p2:#352551;--ln:#625080;--tx:#f4efff;--mu:#c0adcf;--a:#d5b2ff;--c:#91cbff;--g:#9be6c4;--r:#ffa4c1;--ink:#140e25}
+html[data-theme=amber]{--bg:#20150d;--p:#33251a;--p2:#463426;--ln:#76583a;--tx:#fff3e4;--mu:#d0b494;--a:#ffd08a;--c:#8bd7d0;--g:#afe6a3;--r:#ffa69c;--ink:#20150d}
+html{--scene:none;--scene-cover:none}
+html[data-scene=aurora]{--scene:radial-gradient(ellipse at 12% 5%,#2dd4bf28,transparent 55%),radial-gradient(ellipse at 90% 30%,#a78bfa28,transparent 60%);--scene-cover:radial-gradient(ellipse at 25% 10%,#2dd4bf55,transparent 65%),radial-gradient(ellipse at 85% 40%,#8b5cf655,transparent 65%)}
+html[data-scene=waves]{--scene:repeating-radial-gradient(ellipse at -20% 110%,transparent 0 38px,#60a5fa15 39px 41px,transparent 42px 80px);--scene-cover:repeating-radial-gradient(ellipse at 5% 100%,transparent 0 24px,#60a5fa35 25px 27px,transparent 28px 54px)}
+html[data-scene=grid]{--scene:linear-gradient(#60a5fa10 1px,transparent 1px),linear-gradient(90deg,#60a5fa10 1px,transparent 1px);--scene-cover:repeating-linear-gradient(45deg,transparent 0 30px,#2dd4bf18 31px 32px,transparent 33px 60px)}
+html[data-scene=sunset]{--scene:radial-gradient(ellipse at 85% 100%,#fb923c28,transparent 60%),radial-gradient(ellipse at 10% 0%,#f472b622,transparent 60%);--scene-cover:radial-gradient(circle at 75% 30%,#fbbf2466,transparent 45%),linear-gradient(135deg,#7c3aed44,#fb923c33)}
+#app{background-image:var(--scene);background-size:auto}
+html[data-scene=grid] #app{background-size:40px 40px}
+html:not([data-scene=plain]) .tv .cover{background-image:var(--scene-cover);background-color:var(--p)}
+#appearanceModal{z-index:215}
+.appearance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.appearance-choice{min-height:72px;padding:12px;border:2px solid var(--ln);border-radius:14px;color:var(--tx);background:var(--p2);font-size:17px;font-weight:800;text-align:left}
+.appearance-choice.on{border-color:var(--a);box-shadow:0 0 0 2px var(--a)}
+.appearance-swatches{display:flex;gap:6px;margin-bottom:8px}
+.appearance-swatches i{width:22px;height:22px;border-radius:50%;border:1px solid #ffffff44}
+.scene-swatch{display:block;height:50px;border-radius:9px;margin-bottom:8px;border:1px solid var(--ln);background-color:#101b2d}
+@media(min-width:650px){.appearance-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#qrModal{z-index:225}
+#qrImage svg{display:block;width:100%;height:auto}
 </style>
 </head>
 <body>
@@ -266,7 +288,8 @@ html.kbopen .modal{padding-bottom:var(--kbh,260px)}
    <button type="button" class="ico" id="updBtn" title="Güncelleme">⬇</button>
    <button type="button" class="ico" id="svBtn" title="Ekran koruyucu ayarları">🖼</button>
    <button type="button" class="ico" id="diagBtn" title="Tanı raporu">🩺</button>
-   <button type="button" class="ico" id="theme" title="Tema">🌗</button>
+   <button type="button" class="ico" id="qrBtn" title="Güncelleme adresinin kare barkodu" aria-label="Güncelleme kare barkodunu göster">▦</button>
+   <button type="button" class="ico" id="theme" title="Görünüm: tema ve görsel seç" aria-label="Tema ve görsel seç">🎨</button>
    <button type="button" class="ico" id="fsBtn" title="Tam ekran">⛶</button>
   </div>
  </header>
@@ -354,6 +377,7 @@ html.kbopen .modal{padding-bottom:var(--kbh,260px)}
   <button type="button" class="btn gray" id="updCheck">🔍 Şimdi kontrol et</button>
   <button type="button" class="btn" id="updGo" disabled>⬇ Yeni sürümü yükle</button>
   <button type="button" class="btn gray" id="updRemove">↺ İndirilen güncellemeyi kaldır (yerleşik sürüme dön)</button>
+  <button type="button" class="btn gray" id="qrOpen">▦ Güncelleme kare barkodu</button>
   <button type="button" class="btn gray" id="updClose">Kapat</button>
  </div>
 </div>
@@ -420,6 +444,26 @@ html.kbopen .modal{padding-bottom:var(--kbh,260px)}
  </div>
 </div>
 <div class="modal" id="dailyPopup" role="dialog" aria-modal="true" aria-label="Günlük ayet ve hadis"><div class="box"><div class="daily-quotes"><section class="daily-ayah" id="popupDaily-ayah"><small>GÜNÜN AYETİ · TÜRKÇE MEAL</small><div id="popupDaily-ayah-text"></div><small id="popupDaily-ayah-source"></small></section><section class="daily-hadith" id="popupDaily-hadith"><small>GÜNÜN HADİSİ · TÜRKÇE ANLAM</small><div id="popupDaily-hadith-text"></div><small id="popupDaily-hadith-source"></small></section></div><div class="note" id="dailyPopupInfo"></div><button type="button" class="btn gray" id="dailyPopupClose">✕ Kapat</button></div></div>
+<div class="modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+ <div class="box" style="text-align:center">
+  <h2 id="qrTitle">▦ Güncelleme kare barkodu</h2>
+  <div class="note">Telefonunuzun kamerasıyla okutun; güncelleme adresi açılır.</div>
+  <div id="qrImage" style="background:#fff;border-radius:14px;padding:10px;margin:14px auto;max-width:320px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" width="300" height="300" role="img" aria-label="Güncelleme adresinin kare barkodu" shape-rendering="crispEdges"><rect width="41" height="41" fill="#fff"/><path d="M4,4h1v1h-1z M5,4h1v1h-1z M6,4h1v1h-1z M7,4h1v1h-1z M8,4h1v1h-1z M9,4h1v1h-1z M10,4h1v1h-1z M13,4h1v1h-1z M15,4h1v1h-1z M20,4h1v1h-1z M23,4h1v1h-1z M24,4h1v1h-1z M27,4h1v1h-1z M30,4h1v1h-1z M31,4h1v1h-1z M32,4h1v1h-1z M33,4h1v1h-1z M34,4h1v1h-1z M35,4h1v1h-1z M36,4h1v1h-1z M4,5h1v1h-1z M10,5h1v1h-1z M13,5h1v1h-1z M15,5h1v1h-1z M16,5h1v1h-1z M19,5h1v1h-1z M21,5h1v1h-1z M22,5h1v1h-1z M24,5h1v1h-1z M25,5h1v1h-1z M26,5h1v1h-1z M28,5h1v1h-1z M30,5h1v1h-1z M36,5h1v1h-1z M4,6h1v1h-1z M6,6h1v1h-1z M7,6h1v1h-1z M8,6h1v1h-1z M10,6h1v1h-1z M12,6h1v1h-1z M13,6h1v1h-1z M14,6h1v1h-1z M15,6h1v1h-1z M18,6h1v1h-1z M19,6h1v1h-1z M20,6h1v1h-1z M24,6h1v1h-1z M25,6h1v1h-1z M26,6h1v1h-1z M30,6h1v1h-1z M32,6h1v1h-1z M33,6h1v1h-1z M34,6h1v1h-1z M36,6h1v1h-1z M4,7h1v1h-1z M6,7h1v1h-1z M7,7h1v1h-1z M8,7h1v1h-1z M10,7h1v1h-1z M12,7h1v1h-1z M13,7h1v1h-1z M15,7h1v1h-1z M19,7h1v1h-1z M21,7h1v1h-1z M22,7h1v1h-1z M23,7h1v1h-1z M24,7h1v1h-1z M26,7h1v1h-1z M27,7h1v1h-1z M28,7h1v1h-1z M30,7h1v1h-1z M32,7h1v1h-1z M33,7h1v1h-1z M34,7h1v1h-1z M36,7h1v1h-1z M4,8h1v1h-1z M6,8h1v1h-1z M7,8h1v1h-1z M8,8h1v1h-1z M10,8h1v1h-1z M12,8h1v1h-1z M13,8h1v1h-1z M15,8h1v1h-1z M16,8h1v1h-1z M17,8h1v1h-1z M18,8h1v1h-1z M19,8h1v1h-1z M20,8h1v1h-1z M22,8h1v1h-1z M23,8h1v1h-1z M24,8h1v1h-1z M27,8h1v1h-1z M30,8h1v1h-1z M32,8h1v1h-1z M33,8h1v1h-1z M34,8h1v1h-1z M36,8h1v1h-1z M4,9h1v1h-1z M10,9h1v1h-1z M12,9h1v1h-1z M14,9h1v1h-1z M16,9h1v1h-1z M21,9h1v1h-1z M22,9h1v1h-1z M24,9h1v1h-1z M25,9h1v1h-1z M26,9h1v1h-1z M30,9h1v1h-1z M36,9h1v1h-1z M4,10h1v1h-1z M5,10h1v1h-1z M6,10h1v1h-1z M7,10h1v1h-1z M8,10h1v1h-1z M9,10h1v1h-1z M10,10h1v1h-1z M12,10h1v1h-1z M14,10h1v1h-1z M16,10h1v1h-1z M18,10h1v1h-1z M20,10h1v1h-1z M22,10h1v1h-1z M24,10h1v1h-1z M26,10h1v1h-1z M28,10h1v1h-1z M30,10h1v1h-1z M31,10h1v1h-1z M32,10h1v1h-1z M33,10h1v1h-1z M34,10h1v1h-1z M35,10h1v1h-1z M36,10h1v1h-1z M12,11h1v1h-1z M13,11h1v1h-1z M20,11h1v1h-1z M25,11h1v1h-1z M26,11h1v1h-1z M4,12h1v1h-1z M6,12h1v1h-1z M7,12h1v1h-1z M8,12h1v1h-1z M9,12h1v1h-1z M10,12h1v1h-1z M13,12h1v1h-1z M14,12h1v1h-1z M15,12h1v1h-1z M16,12h1v1h-1z M17,12h1v1h-1z M18,12h1v1h-1z M20,12h1v1h-1z M21,12h1v1h-1z M26,12h1v1h-1z M28,12h1v1h-1z M30,12h1v1h-1z M31,12h1v1h-1z M32,12h1v1h-1z M33,12h1v1h-1z M34,12h1v1h-1z M5,13h1v1h-1z M6,13h1v1h-1z M8,13h1v1h-1z M9,13h1v1h-1z M13,13h1v1h-1z M14,13h1v1h-1z M17,13h1v1h-1z M18,13h1v1h-1z M20,13h1v1h-1z M21,13h1v1h-1z M23,13h1v1h-1z M25,13h1v1h-1z M27,13h1v1h-1z M30,13h1v1h-1z M31,13h1v1h-1z M33,13h1v1h-1z M34,13h1v1h-1z M36,13h1v1h-1z M4,14h1v1h-1z M7,14h1v1h-1z M10,14h1v1h-1z M12,14h1v1h-1z M13,14h1v1h-1z M17,14h1v1h-1z M18,14h1v1h-1z M19,14h1v1h-1z M20,14h1v1h-1z M24,14h1v1h-1z M25,14h1v1h-1z M26,14h1v1h-1z M29,14h1v1h-1z M30,14h1v1h-1z M32,14h1v1h-1z M34,14h1v1h-1z M35,14h1v1h-1z M4,15h1v1h-1z M5,15h1v1h-1z M7,15h1v1h-1z M8,15h1v1h-1z M14,15h1v1h-1z M17,15h1v1h-1z M19,15h1v1h-1z M23,15h1v1h-1z M25,15h1v1h-1z M26,15h1v1h-1z M28,15h1v1h-1z M30,15h1v1h-1z M32,15h1v1h-1z M33,15h1v1h-1z M34,15h1v1h-1z M36,15h1v1h-1z M8,16h1v1h-1z M9,16h1v1h-1z M10,16h1v1h-1z M13,16h1v1h-1z M15,16h1v1h-1z M18,16h1v1h-1z M20,16h1v1h-1z M21,16h1v1h-1z M27,16h1v1h-1z M28,16h1v1h-1z M29,16h1v1h-1z M31,16h1v1h-1z M32,16h1v1h-1z M33,16h1v1h-1z M35,16h1v1h-1z M36,16h1v1h-1z M4,17h1v1h-1z M6,17h1v1h-1z M11,17h1v1h-1z M14,17h1v1h-1z M15,17h1v1h-1z M16,17h1v1h-1z M17,17h1v1h-1z M19,17h1v1h-1z M22,17h1v1h-1z M23,17h1v1h-1z M24,17h1v1h-1z M25,17h1v1h-1z M27,17h1v1h-1z M30,17h1v1h-1z M35,17h1v1h-1z M36,17h1v1h-1z M4,18h1v1h-1z M6,18h1v1h-1z M10,18h1v1h-1z M12,18h1v1h-1z M19,18h1v1h-1z M20,18h1v1h-1z M24,18h1v1h-1z M25,18h1v1h-1z M26,18h1v1h-1z M28,18h1v1h-1z M29,18h1v1h-1z M30,18h1v1h-1z M33,18h1v1h-1z M34,18h1v1h-1z M35,18h1v1h-1z M6,19h1v1h-1z M8,19h1v1h-1z M11,19h1v1h-1z M12,19h1v1h-1z M14,19h1v1h-1z M16,19h1v1h-1z M19,19h1v1h-1z M25,19h1v1h-1z M26,19h1v1h-1z M29,19h1v1h-1z M30,19h1v1h-1z M32,19h1v1h-1z M33,19h1v1h-1z M34,19h1v1h-1z M5,20h1v1h-1z M6,20h1v1h-1z M8,20h1v1h-1z M9,20h1v1h-1z M10,20h1v1h-1z M11,20h1v1h-1z M12,20h1v1h-1z M14,20h1v1h-1z M17,20h1v1h-1z M19,20h1v1h-1z M21,20h1v1h-1z M23,20h1v1h-1z M24,20h1v1h-1z M26,20h1v1h-1z M27,20h1v1h-1z M28,20h1v1h-1z M29,20h1v1h-1z M31,20h1v1h-1z M32,20h1v1h-1z M36,20h1v1h-1z M5,21h1v1h-1z M8,21h1v1h-1z M9,21h1v1h-1z M11,21h1v1h-1z M12,21h1v1h-1z M13,21h1v1h-1z M15,21h1v1h-1z M17,21h1v1h-1z M18,21h1v1h-1z M20,21h1v1h-1z M22,21h1v1h-1z M23,21h1v1h-1z M24,21h1v1h-1z M26,21h1v1h-1z M27,21h1v1h-1z M30,21h1v1h-1z M31,21h1v1h-1z M33,21h1v1h-1z M34,21h1v1h-1z M36,21h1v1h-1z M4,22h1v1h-1z M6,22h1v1h-1z M7,22h1v1h-1z M9,22h1v1h-1z M10,22h1v1h-1z M15,22h1v1h-1z M16,22h1v1h-1z M18,22h1v1h-1z M19,22h1v1h-1z M20,22h1v1h-1z M21,22h1v1h-1z M24,22h1v1h-1z M25,22h1v1h-1z M26,22h1v1h-1z M28,22h1v1h-1z M31,22h1v1h-1z M32,22h1v1h-1z M34,22h1v1h-1z M6,23h1v1h-1z M7,23h1v1h-1z M8,23h1v1h-1z M9,23h1v1h-1z M12,23h1v1h-1z M14,23h1v1h-1z M15,23h1v1h-1z M16,23h1v1h-1z M17,23h1v1h-1z M20,23h1v1h-1z M22,23h1v1h-1z M23,23h1v1h-1z M24,23h1v1h-1z M25,23h1v1h-1z M26,23h1v1h-1z M29,23h1v1h-1z M30,23h1v1h-1z M31,23h1v1h-1z M32,23h1v1h-1z M33,23h1v1h-1z M34,23h1v1h-1z M36,23h1v1h-1z M4,24h1v1h-1z M6,24h1v1h-1z M10,24h1v1h-1z M11,24h1v1h-1z M12,24h1v1h-1z M15,24h1v1h-1z M19,24h1v1h-1z M21,24h1v1h-1z M23,24h1v1h-1z M24,24h1v1h-1z M26,24h1v1h-1z M27,24h1v1h-1z M28,24h1v1h-1z M29,24h1v1h-1z M31,24h1v1h-1z M32,24h1v1h-1z M33,24h1v1h-1z M4,25h1v1h-1z M12,25h1v1h-1z M14,25h1v1h-1z M19,25h1v1h-1z M20,25h1v1h-1z M22,25h1v1h-1z M23,25h1v1h-1z M24,25h1v1h-1z M25,25h1v1h-1z M27,25h1v1h-1z M30,25h1v1h-1z M31,25h1v1h-1z M33,25h1v1h-1z M36,25h1v1h-1z M4,26h1v1h-1z M6,26h1v1h-1z M10,26h1v1h-1z M11,26h1v1h-1z M12,26h1v1h-1z M13,26h1v1h-1z M14,26h1v1h-1z M18,26h1v1h-1z M24,26h1v1h-1z M28,26h1v1h-1z M30,26h1v1h-1z M32,26h1v1h-1z M33,26h1v1h-1z M35,26h1v1h-1z M4,27h1v1h-1z M6,27h1v1h-1z M7,27h1v1h-1z M8,27h1v1h-1z M9,27h1v1h-1z M11,27h1v1h-1z M15,27h1v1h-1z M17,27h1v1h-1z M18,27h1v1h-1z M20,27h1v1h-1z M22,27h1v1h-1z M23,27h1v1h-1z M25,27h1v1h-1z M34,27h1v1h-1z M35,27h1v1h-1z M4,28h1v1h-1z M7,28h1v1h-1z M9,28h1v1h-1z M10,28h1v1h-1z M11,28h1v1h-1z M12,28h1v1h-1z M14,28h1v1h-1z M15,28h1v1h-1z M16,28h1v1h-1z M21,28h1v1h-1z M26,28h1v1h-1z M27,28h1v1h-1z M28,28h1v1h-1z M29,28h1v1h-1z M30,28h1v1h-1z M31,28h1v1h-1z M32,28h1v1h-1z M36,28h1v1h-1z M12,29h1v1h-1z M15,29h1v1h-1z M17,29h1v1h-1z M20,29h1v1h-1z M21,29h1v1h-1z M22,29h1v1h-1z M23,29h1v1h-1z M24,29h1v1h-1z M25,29h1v1h-1z M28,29h1v1h-1z M32,29h1v1h-1z M34,29h1v1h-1z M36,29h1v1h-1z M4,30h1v1h-1z M5,30h1v1h-1z M6,30h1v1h-1z M7,30h1v1h-1z M8,30h1v1h-1z M9,30h1v1h-1z M10,30h1v1h-1z M13,30h1v1h-1z M15,30h1v1h-1z M18,30h1v1h-1z M19,30h1v1h-1z M25,30h1v1h-1z M26,30h1v1h-1z M27,30h1v1h-1z M28,30h1v1h-1z M30,30h1v1h-1z M32,30h1v1h-1z M34,30h1v1h-1z M35,30h1v1h-1z M4,31h1v1h-1z M10,31h1v1h-1z M12,31h1v1h-1z M17,31h1v1h-1z M20,31h1v1h-1z M23,31h1v1h-1z M24,31h1v1h-1z M25,31h1v1h-1z M27,31h1v1h-1z M28,31h1v1h-1z M32,31h1v1h-1z M33,31h1v1h-1z M34,31h1v1h-1z M35,31h1v1h-1z M4,32h1v1h-1z M6,32h1v1h-1z M7,32h1v1h-1z M8,32h1v1h-1z M10,32h1v1h-1z M12,32h1v1h-1z M14,32h1v1h-1z M15,32h1v1h-1z M16,32h1v1h-1z M17,32h1v1h-1z M18,32h1v1h-1z M21,32h1v1h-1z M22,32h1v1h-1z M23,32h1v1h-1z M24,32h1v1h-1z M26,32h1v1h-1z M28,32h1v1h-1z M29,32h1v1h-1z M30,32h1v1h-1z M31,32h1v1h-1z M32,32h1v1h-1z M33,32h1v1h-1z M35,32h1v1h-1z M4,33h1v1h-1z M6,33h1v1h-1z M7,33h1v1h-1z M8,33h1v1h-1z M10,33h1v1h-1z M12,33h1v1h-1z M13,33h1v1h-1z M15,33h1v1h-1z M16,33h1v1h-1z M17,33h1v1h-1z M18,33h1v1h-1z M19,33h1v1h-1z M21,33h1v1h-1z M22,33h1v1h-1z M23,33h1v1h-1z M24,33h1v1h-1z M27,33h1v1h-1z M28,33h1v1h-1z M29,33h1v1h-1z M32,33h1v1h-1z M33,33h1v1h-1z M35,33h1v1h-1z M36,33h1v1h-1z M4,34h1v1h-1z M6,34h1v1h-1z M7,34h1v1h-1z M8,34h1v1h-1z M10,34h1v1h-1z M12,34h1v1h-1z M13,34h1v1h-1z M14,34h1v1h-1z M17,34h1v1h-1z M19,34h1v1h-1z M20,34h1v1h-1z M21,34h1v1h-1z M24,34h1v1h-1z M25,34h1v1h-1z M28,34h1v1h-1z M30,34h1v1h-1z M31,34h1v1h-1z M33,34h1v1h-1z M4,35h1v1h-1z M10,35h1v1h-1z M15,35h1v1h-1z M16,35h1v1h-1z M17,35h1v1h-1z M18,35h1v1h-1z M20,35h1v1h-1z M23,35h1v1h-1z M24,35h1v1h-1z M25,35h1v1h-1z M26,35h1v1h-1z M29,35h1v1h-1z M32,35h1v1h-1z M33,35h1v1h-1z M34,35h1v1h-1z M4,36h1v1h-1z M5,36h1v1h-1z M6,36h1v1h-1z M7,36h1v1h-1z M8,36h1v1h-1z M9,36h1v1h-1z M10,36h1v1h-1z M12,36h1v1h-1z M16,36h1v1h-1z M17,36h1v1h-1z M18,36h1v1h-1z M21,36h1v1h-1z M22,36h1v1h-1z M23,36h1v1h-1z M26,36h1v1h-1z M27,36h1v1h-1z M28,36h1v1h-1z M29,36h1v1h-1z M31,36h1v1h-1z M35,36h1v1h-1z" fill="#000"/></svg></div>
+  <p style="font-size:14px;overflow-wrap:anywhere">https://halilmerinos-sudo.github.io/g-ncelleme-dosyas-fm/</p>
+  <a class="btn" href="https://halilmerinos-sudo.github.io/g-ncelleme-dosyas-fm/" target="_blank" rel="noopener" style="display:block;text-decoration:none">Adresi bu cihazda aç</a>
+  <button type="button" class="btn gray" id="qrClose">✕ Kapat</button>
+ </div>
+</div>
+<div class="modal" id="appearanceModal" role="dialog" aria-modal="true" aria-labelledby="appearanceTitle">
+ <div class="box wide">
+  <h2 id="appearanceTitle">🎨 Görünüm seç</h2>
+  <div class="note">Tema ve arka plan görselini ayrı ayrı seçebilirsiniz. Seçimler otomatik kaydedilir; yayın durmaz.</div>
+  <div class="sh2">RENK TEMASI</div><div class="appearance-grid" id="themeChoices"></div>
+  <div class="sh2">ARKA PLAN GÖRSELİ</div><div class="appearance-grid" id="sceneChoices"></div>
+  <button type="button" class="btn gray" id="appearanceReset">↺ Orijinal görünüme dön</button>
+  <button type="button" class="btn" id="appearanceClose">✕ Kapat</button>
+ </div>
+</div>
 <div class="modal" id="diag">
  <div class="box">
   <h2>🩺 Tanı raporu</h2>
@@ -843,14 +887,32 @@ video.addEventListener('volumechange', () => { $('#mute').classList.toggle('on',
 $('#mute').onclick = () => { video.muted = !video.muted; };
 
 /* ---- Tema, tam ekran ---- */
-const THEMES = [['night', 'Gece mavisi', '#0b1426'], ['dark', 'Koyu', '#070a12'], ['light', 'Açık', '#edf2f8']];
+const THEMES = [['night', 'Gece mavisi', '#0b1426'], ['dark', 'Gece siyahı', '#070a12'], ['light', 'Açık', '#edf2f8'], ['forest','Zümrüt','#071a16'], ['violet','Mor gece','#140e25'], ['amber','Sıcak amber','#20150d']];
 function applyTheme(n, say){
   const t = THEMES.find(x => x[0] === n) || THEMES[0];
   document.documentElement.setAttribute('data-theme', t[0]); $('meta[name=theme-color]').setAttribute('content', t[2]); LS.set('halil_tv_theme', t[0]);
   if (say) toast('🎨 Tema: ' + t[1]);
 }
 applyTheme(LS.get('halil_tv_theme') || 'night');
-$('#theme').onclick = () => { const i = THEMES.findIndex(x => x[0] === document.documentElement.getAttribute('data-theme')); applyTheme(THEMES[(i + 1) % 3][0], true); };
+const SCENES = [['plain','Sade','none'],['aurora','Kutup ışıkları','radial-gradient(ellipse at top left,#2dd4bfaa,transparent),radial-gradient(ellipse at bottom right,#8b5cf6aa,transparent)'],['waves','Mavi dalgalar','repeating-radial-gradient(ellipse at bottom left,#101b2d 0 15px,#60a5fa88 16px 18px,#101b2d 19px 33px)'],['grid','Minimal çizgiler','repeating-linear-gradient(45deg,#101b2d 0 18px,#2dd4bf66 19px 20px,#101b2d 21px 40px)'],['sunset','Gün batımı','linear-gradient(135deg,#7c3aed,#f472b6,#fb923c)']];
+function applyScene(id){const scene=SCENES.find(x=>x[0]===id)||SCENES[0];document.documentElement.setAttribute('data-scene',scene[0]);LS.set('halil_tv_scene',scene[0]);}
+applyScene(LS.get('halil_tv_scene')||'plain');
+function appearanceSync(){const theme=document.documentElement.getAttribute('data-theme'),scene=document.documentElement.getAttribute('data-scene');$('#appearanceModal').querySelectorAll('[data-theme-choice]').forEach(b=>{const on=b.dataset.themeChoice===theme;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});$('#appearanceModal').querySelectorAll('[data-scene-choice]').forEach(b=>{const on=b.dataset.sceneChoice===scene;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});}
+function appearanceOpen(){
+ $('#themeChoices').innerHTML=THEMES.map(t=>'<button type="button" class="appearance-choice" data-theme-choice="'+t[0]+'"><span class="appearance-swatches"><i style="background:'+t[2]+'"></i><i style="background:'+(t[0]==='light'?'#006d88':'#60a5fa')+'"></i><i style="background:'+(t[0]==='amber'?'#ffd08a':'#2dd4bf')+'"></i></span>'+esc(t[1])+'</button>').join('');
+ $('#sceneChoices').innerHTML=SCENES.map(t=>'<button type="button" class="appearance-choice" data-scene-choice="'+t[0]+'"><span class="scene-swatch" style="background-image:'+t[2]+'"></span>'+esc(t[1])+'</button>').join('');
+ appearanceSync();$('#appearanceModal').classList.add('show');
+}
+function appearanceClose(){$('#appearanceModal').classList.remove('show');$('#theme').focus();}
+function qrOpen(){ $('#qrModal').classList.add('show'); $('#qrClose').focus(); }
+function qrClose(){ $('#qrModal').classList.remove('show'); $('#qrBtn').focus(); }
+$('#qrBtn').onclick=qrOpen; $('#qrOpen').onclick=qrOpen; $('#qrClose').onclick=qrClose;
+$('#qrModal').addEventListener('click',e=>{ if(e.target===$('#qrModal')) qrClose(); });
+$('#theme').onclick=appearanceOpen;
+$('#appearanceClose').onclick=appearanceClose;
+$('#appearanceReset').onclick=()=>{applyTheme('night',false);applyScene('plain');appearanceSync();toast('Orijinal görünüm seçildi.');};
+$('#appearanceModal').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.themeChoice){applyTheme(b.dataset.themeChoice,false);appearanceSync();}else if(b&&b.dataset.sceneChoice){applyScene(b.dataset.sceneChoice);appearanceSync();}else if(e.target===$('#appearanceModal'))appearanceClose();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#qrModal').classList.contains('show'))qrClose();else if($('#appearanceModal').classList.contains('show'))appearanceClose();});
 let full = false, fsT = null;
 function uiShow(){ tv.classList.add('ui'); clearTimeout(fsT); fsT = setTimeout(() => tv.classList.remove('ui'), 6000); }
 function enterFull(){ if (full) return; full = true; tv.classList.add('full'); uiShow(); }
