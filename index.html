@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1426">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
-<meta name="app-version" content="2026.11.27.12">
+<meta name="app-version" content="2026.11.27.13">
 <script>
 // Kendini güncelleme: kayıtlı (indirilmiş) sürüm bu dosyadakinden yeniyse onu çalıştırır; açılmazsa 9 sn sonra eski sürüme döner.
 (function(){
@@ -272,13 +272,19 @@ html:not([data-scene=plain]) .tv .cover{background-image:var(--scene-cover);back
 @media(min-width:650px){.appearance-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #qrModal{z-index:225}
 #qrImage svg{display:block;width:100%;height:auto}
-#streamQuality{padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--p);color:var(--mu);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#radioTicker{position:fixed;left:0;right:0;bottom:0;z-index:18;overflow:hidden;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ln);background:var(--p);color:var(--tx);pointer-events:none}
+#radioTicker[hidden]{display:none}
+#radioTickerText{display:inline-block;white-space:nowrap;font-size:17px;font-weight:700;min-width:100%;padding-left:100%;animation:radioTickerScroll 32s linear infinite}
+@keyframes radioTickerScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+body.has-radio-ticker #app{padding-bottom:58px}
+@media(prefers-reduced-motion:reduce){#radioTickerText{animation:none;padding-left:12px;white-space:normal;min-width:0;padding-right:12px}}
 </style>
 </head>
 <body>
 <div class="errbar" id="errbar" hidden><span id="errtxt"></span><button type="button" id="errRep" title="Tanı raporunu aç">📄 Rapor</button><button type="button" id="errReload" title="Sayfayı elle yenile">↻ Yenile</button><button type="button" id="errClose" aria-label="Kapat">✕</button></div>
 <div class="updbar" id="updbar" hidden><span id="updTxt"></span><button type="button" id="updGo2">⬇ Güncelle</button><button type="button" id="updX" aria-label="Kapat">✕</button></div>
 <div class="updstrip" id="updStrip" hidden><div class="ptxt" id="stripTxt"></div><div class="pbar" id="stripBar"><i id="stripFill"></i></div></div>
+<div id="radioTicker" hidden aria-label="Çalan radyonun ek bilgisi"><span id="radioTickerText"></span></div>
 <div class="banner" id="banner">⚠ İnternet bağlantısı yok</div>
 <div id="app">
  <header class="top">
@@ -308,7 +314,6 @@ html:not([data-scene=plain]) .tv .cover{background-image:var(--scene-cover);back
     <div class="fsctl"><button type="button" id="fPrev">⏮</button><button type="button" id="fPlay">▶</button><button type="button" id="fNext">⏭</button></div>
    </div>
   </div>
-  <div id="streamQuality" role="status" aria-live="polite">Yayın bilgisi: Henüz kanal seçilmedi.</div>
   <div class="controls">
    <button type="button" class="ctl" id="prev" aria-label="Önceki">⏮</button>
    <button type="button" class="ctl play" id="play" aria-label="Oynat / Duraklat">▶</button>
@@ -637,15 +642,30 @@ function qualitySelect(it){
  original.forEach(url=>{if(!sources.includes(url))sources.push(url);});
  return Object.assign({},it,{src:sources,sourceMeta:meta,originalSrc:original.slice()});
 }
-function qualityInfo(){
- const panel=$('#streamQuality');
- if(!current){panel.textContent='Yayın bilgisi: Henüz kanal seçilmedi.';return;}
- const url=current.src&&current.src[srcIdx]||'';
- const meta=current.sourceMeta&&current.sourceMeta[url]||current.audioMeta||{};
- const codec=meta.codec||'bilinmiyor',rate=+meta.bitrate>0?meta.bitrate+' kbps':'bilinmiyor';
- panel.textContent=(current.type==='radio'?'📻 Radyo':'📺 TV')+' · Ses biçimi: '+codec+' · Bit hızı: '+rate+' · Örnekleme hızı: bilinmiyor · Kaliteli yayın tercihi: '+(OPT.hq?'açık':'kapalı')+(srcIdx>0?' · Yedek bağlantı':'')+' · Bilgiler kaynak bildirimi; ölçüm değildir.';
+function radioExtraInfo(it){
+ if(!it||it.type!=='radio')return '';
+ const clean = value => typeof value === 'string' ? value.trim() : '';
+ const song=clean(it.nowPlaying)||clean(it.streamTitle)||clean(it.trackTitle);
+ const explicit=clean(it.extraInfo)||clean(it.description);
+ const tags=clean(it.radioTags);
+ // Eski favorilerde teknik ses bilgilerini ve genel etiketleri gösterme.
+ const sub=clean(it.sub).split(' · ').filter(t=>t&&!/^(Türkiye FM|Listem|Türkiye TV)$/i.test(t)&&!/(?:AAC|MP3|FLAC|OGG|PCM|WAV|AC-3|kbps|kHz|eski tip yayın)/i.test(t)&&!/^\d+k$/i.test(t)).join(' · ');
+ const values=[song,explicit,tags||sub].filter(Boolean);
+ return Array.from(new Set(values)).join(' • ');
 }
-
+function syncRadioTicker(){
+ const box=$('#radioTicker'),text=$('#radioTickerText');
+ const info=radioExtraInfo(current);
+ const visible=!!(current&&current.type==='radio'&&!video.paused&&!video.ended&&(hls||video.getAttribute('src'))&&info);
+ box.hidden=!visible;document.body.classList.toggle('has-radio-ticker',visible);
+ const message=visible?current.name+' • '+info:'';
+ if(text.textContent!==message)text.textContent=message;
+}
+function qualityInfo(){syncRadioTicker();}
+(function setupRadioTicker(){
+ ['playing','pause','ended','emptied','error','loadedmetadata'].forEach(n=>video.addEventListener(n,syncRadioTicker));
+ setInterval(syncRadioTicker,500);
+})();
 function playItem(it, list, i, keep){ it = qualitySelect(it); if (!keep) skipDir = 0; if (list) { queue = list; qIdx = i; } current = it; try { LS.set('halil_tv_last', JSON.stringify(it)); } catch(e){} logEv('oynat', it.name + ' @ ' + hostOf(it.src && it.src[0] || '')); srcIdx = 0; showNow(); loadStream(); }
 function loadStream(){
   const it = current; if (!it || !it.src || !it.src.length) return;
@@ -811,8 +831,8 @@ function stationScore(u, s){
 function mapStation(s){
   const u = s.url_resolved || s.url; if (!u || !okUrl(u) || +s.ssl_error === 1) return null;
   const src = [u]; try { const x = new URL(u); if ((x.pathname === '/' || x.pathname === '') && !x.search) src.push(u.replace(/\/?$/, '/;')); } catch(e){}   // Shoutcast kök adresi: ";" ekli yedek
-  const sc = stationScore(u, s), meta = [s.codec ? String(s.codec).toUpperCase() + (+s.bitrate ? ' ' + s.bitrate + 'k' : '') : '', s.tags ? s.tags.split(',').slice(0, 2).join(', ') : ''].filter(Boolean).join(' · ');
-  const it = {id:'radio_' + s.stationuuid, type:'radio', name:(s.name || 'Radyo').trim(), sub:'Türkiye FM' + (meta ? ' · ' + meta : '') + (sc < 2 ? ' · ⚠ eski tip yayın' : ''), img:s.favicon || '', ab:'FM', src, audioMeta:{codec:String(s.codec||'').toUpperCase(),bitrate:+s.bitrate||0}, sourceMeta:Object.fromEntries(src.map(url=>[url,{codec:String(s.codec||'').toUpperCase(),bitrate:+s.bitrate||0}]))};
+  const sc = stationScore(u, s), meta = s.tags ? s.tags.split(',').map(x=>x.trim()).filter(Boolean).slice(0,4).join(', ') : '';
+  const it = {id:'radio_' + s.stationuuid, type:'radio', name:(s.name || 'Radyo').trim(), sub:'Türkiye FM' + (meta ? ' · ' + meta : '') + (sc < 2 ? ' · ⚠ eski tip yayın' : ''), img:s.favicon || '', ab:'FM', src, radioTags:meta, audioMeta:{codec:String(s.codec||'').toUpperCase(),bitrate:+s.bitrate||0}, sourceMeta:Object.fromEntries(src.map(url=>[url,{codec:String(s.codec||'').toUpperCase(),bitrate:+s.bitrate||0}]))};
   Object.defineProperty(it, '_sc', {value:sc, enumerable:false});          // yalnızca sıralama için (favorilere kaydedilmez)
   return it;
 }
@@ -914,7 +934,7 @@ $('#play').onclick = () => {
   if (!hls && !video.getAttribute('src')) return loadStream();
   if (video.paused) { video.play().catch(() => {}); setPlaying(true); } else { video.pause(); setPlaying(false); $('#live').textContent = 'DURDU'; }
 };
-$('#stop').onclick = () => { destroy(); setPlaying(false); $('#live').textContent = 'DURDU'; qualityInfo(); $('#streamQuality').textContent += ' · Yayın durduruldu.'; };
+$('#stop').onclick = () => { destroy(); setPlaying(false); $('#live').textContent = 'DURDU'; qualityInfo(); };
 $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
 video.volume = .85;
 $('#volume').oninput = e => { video.volume = e.target.value / 100; $('#voltxt').textContent = e.target.value + '%'; };
