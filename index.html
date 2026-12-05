@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1426">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
-<meta name="app-version" content="2026.11.27.13">
+<meta name="app-version" content="2026.11.27.14">
 <script>
 // Kendini güncelleme: kayıtlı (indirilmiş) sürüm bu dosyadakinden yeniyse onu çalıştırır; açılmazsa 9 sn sonra eski sürüme döner.
 (function(){
@@ -278,6 +278,8 @@ html:not([data-scene=plain]) .tv .cover{background-image:var(--scene-cover);back
 @keyframes radioTickerScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 body.has-radio-ticker #app{padding-bottom:58px}
 @media(prefers-reduced-motion:reduce){#radioTickerText{animation:none;padding-left:12px;white-space:normal;min-width:0;padding-right:12px}}
+#youtubeFrame{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2;background:#000}
+#youtubeFrame[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -308,6 +310,7 @@ body.has-radio-ticker #app{padding-bottom:58px}
    <div class="cover" id="cover"></div>
    <div class="spin"></div>
    <video id="video" playsinline autoplay></video>
+   <iframe id="youtubeFrame" title="YouTube video oynatıcı" hidden allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
    <div class="radio-eq" id="radioEqualizer" hidden aria-hidden="true"><i style="--eq-speed:1.00s;--eq-delay:-0.00s;--eq-low:0.150;--eq-high:0.55"></i><i style="--eq-speed:1.13s;--eq-delay:-0.19s;--eq-low:0.205;--eq-high:0.61"></i><i style="--eq-speed:1.26s;--eq-delay:-0.38s;--eq-low:0.260;--eq-high:0.67"></i><i style="--eq-speed:1.39s;--eq-delay:-0.57s;--eq-low:0.315;--eq-high:0.73"></i><i style="--eq-speed:1.52s;--eq-delay:-0.76s;--eq-low:0.370;--eq-high:0.79"></i><i style="--eq-speed:1.65s;--eq-delay:-0.95s;--eq-low:0.150;--eq-high:0.85"></i><i style="--eq-speed:1.78s;--eq-delay:-1.14s;--eq-low:0.205;--eq-high:0.91"></i><i style="--eq-speed:1.00s;--eq-delay:-1.33s;--eq-low:0.260;--eq-high:0.97"></i><i style="--eq-speed:1.13s;--eq-delay:-1.52s;--eq-low:0.315;--eq-high:0.55"></i><i style="--eq-speed:1.26s;--eq-delay:-1.71s;--eq-low:0.370;--eq-high:0.61"></i><i style="--eq-speed:1.39s;--eq-delay:-1.90s;--eq-low:0.150;--eq-high:0.67"></i><i style="--eq-speed:1.52s;--eq-delay:-2.09s;--eq-low:0.205;--eq-high:0.73"></i><i style="--eq-speed:1.65s;--eq-delay:-2.28s;--eq-low:0.260;--eq-high:0.79"></i><i style="--eq-speed:1.78s;--eq-delay:-2.47s;--eq-low:0.315;--eq-high:0.85"></i><i style="--eq-speed:1.00s;--eq-delay:-2.66s;--eq-low:0.370;--eq-high:0.91"></i><i style="--eq-speed:1.13s;--eq-delay:-2.85s;--eq-low:0.150;--eq-high:0.97"></i><i style="--eq-speed:1.26s;--eq-delay:-3.04s;--eq-low:0.205;--eq-high:0.55"></i><i style="--eq-speed:1.39s;--eq-delay:-3.23s;--eq-low:0.260;--eq-high:0.61"></i><i style="--eq-speed:1.52s;--eq-delay:-3.42s;--eq-low:0.315;--eq-high:0.67"></i><i style="--eq-speed:1.65s;--eq-delay:-3.61s;--eq-low:0.370;--eq-high:0.73"></i><i style="--eq-speed:1.78s;--eq-delay:-3.80s;--eq-low:0.150;--eq-high:0.79"></i><i style="--eq-speed:1.00s;--eq-delay:-3.99s;--eq-low:0.205;--eq-high:0.85"></i><i style="--eq-speed:1.13s;--eq-delay:-4.18s;--eq-low:0.260;--eq-high:0.91"></i><i style="--eq-speed:1.26s;--eq-delay:-4.37s;--eq-low:0.315;--eq-high:0.97"></i><i style="--eq-speed:1.39s;--eq-delay:-4.56s;--eq-low:0.370;--eq-high:0.55"></i><i style="--eq-speed:1.52s;--eq-delay:-4.75s;--eq-low:0.150;--eq-high:0.61"></i><i style="--eq-speed:1.65s;--eq-delay:-4.94s;--eq-low:0.205;--eq-high:0.67"></i><i style="--eq-speed:1.78s;--eq-delay:-5.13s;--eq-low:0.260;--eq-high:0.73"></i></div>
    <div class="fsui">
     <button type="button" class="fsback" id="fsBack">⬅ GERİ</button>
@@ -354,12 +357,13 @@ body.has-radio-ticker #app{padding-bottom:58px}
  <div class="box">
   <h2>📋 Kendi kanal listem (M3U)</h2>
   <label>M3U adresi (GitHub bağlantısı olabilir)</label>
-  <input id="m3uUrl" type="text" form="no-form" placeholder="https://raw.githubusercontent.com/kullanici/depo/main/liste.m3u" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <input id="m3uUrl" type="text" form="no-form" placeholder="M3U adresi veya https://www.youtube.com/watch?v=…" autocomplete="off" autocapitalize="off" spellcheck="false">
   <label>veya M3U metnini buraya yapıştırın</label>
   <textarea id="m3uText" rows="4" form="no-form" placeholder="#EXTM3U ..." autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
   <div class="note">ℹ️ Yeni bir liste yüklediğinizde eskisi otomatik silinip yerine geçer. Metin yapıştırırsanız adres yerine metin kullanılır.</div>
   <div class="note" id="m3uMsg"></div>
-  <button type="button" class="btn" id="m3uSave">Kaydet ve yükle</button>
+  <button type="button" class="btn" id="m3uSave">Kaydet ve aç</button>
+  <div class="note">YouTube bağlantıları program içinde açılır. Otomatik RD/RDMM miksler tek video olarak eklenir. YouTube gömme izni gerekir; HTTPS üzerinden kullanın. Açılmazsa oynatıcıdaki hata kodunu kontrol edin.</div>
   <button type="button" class="btn gray" id="mkb">⌨ Ekran klavyesi</button>
   <button type="button" class="btn gray" id="m3uDel">Listeyi sil</button>
   <button type="button" class="btn gray" id="m3uFav">Bu listeden eklenen favorileri sil</button>
@@ -600,8 +604,22 @@ function setOnline(v){
 window.addEventListener('online', () => setOnline(true)); window.addEventListener('offline', () => setOnline(false));
 
 /* ---- Oynatma ---- */
+
+function parseYoutube(raw){
+ try{const u=new URL(raw);const host=u.hostname.toLowerCase();if(!['www.youtube.com','youtube.com','m.youtube.com','youtu.be','www.youtube-nocookie.com','youtube-nocookie.com'].includes(host)||!['http:','https:'].includes(u.protocol))return null;
+ let id=host==='youtu.be'?u.pathname.split('/')[1]:u.searchParams.get('v');if(!id){const p=u.pathname.split('/');if(['embed','shorts','live'].includes(p[1]))id=p[2];}if(!/^[a-zA-Z0-9_-]{11}$/.test(id||''))return null;
+ const list=u.searchParams.get('list')||'';return {id,list:/^(PL|UU|OLAK)[a-zA-Z0-9_-]+$/.test(list)?list:''};}catch(e){return null;}
+}
+let youtubeRequestedPlaying=false;
+function youtubeCommand(name){const f=$('#youtubeFrame');if(f.contentWindow&&!f.hidden)f.contentWindow.postMessage(JSON.stringify({event:'command',func:name,args:[]}), 'https://www.youtube-nocookie.com');}
+function youtubeLoad(y){
+ const f=$('#youtubeFrame'),p=new URLSearchParams({autoplay:'1',playsinline:'1',rel:'0',enablejsapi:'1'});if(location.protocol==='https:'||location.protocol==='http:')p.set('origin',location.origin);if(y.list)p.set('list',y.list);
+ f.src='https://www.youtube-nocookie.com/embed/'+y.id+'?'+p.toString();f.hidden=false;youtubeRequestedPlaying=true;loading(false);setPlaying(true);$('#live').textContent='YOUTUBE';$('#sub').textContent='YouTube oynatıcı · Başlamazsa videodaki ▶ düğmesine basın. Hata 153 için programı HTTPS adresinden açın.';
+}
+
 function destroy(){
   token++;
+  $('#youtubeFrame').hidden=true;$('#youtubeFrame').removeAttribute('src');youtubeRequestedPlaying=false;
   if (hls) { try { hls.destroy(); } catch(e){} hls = null; }
   try { video.pause(); video.removeAttribute('src'); video.load(); } catch(e){}
   loading(false);
@@ -670,6 +688,7 @@ function playItem(it, list, i, keep){ it = qualitySelect(it); if (!keep) skipDir
 function loadStream(){
   const it = current; if (!it || !it.src || !it.src.length) return;
   destroy(); const my = token;
+  const youtube=parseYoutube(it.src[srcIdx]);if(youtube){youtubeLoad(youtube);return;}
   if (!online) { setPlaying(false); $('#live').textContent = 'BAĞLANTI YOK'; return toast('⚠ İnternet bağlantısı yok'); }
   qualityInfo();
   const url = it.src[srcIdx], fail = () => { if (my === token) { logEv('yayın-hata', it.name + ' @ ' + hostOf(url) + ' ' + memNow() + (video.error ? ' kod ' + video.error.code + (video.error.message ? ' ' + String(video.error.message).slice(0, 50) : '') : '')); tryNext(); } };
@@ -806,6 +825,8 @@ async function loadMy(force){
   if (myList && !force) return myList;
   const url = LS.get('halil_tv_m3u_url') || '', txt = LS.get('halil_tv_m3u_text') || '';
   if (!url && !txt) { const e = new Error('empty'); e.empty = true; throw e; }
+  const y = url ? parseYoutube(url) : null;
+  if(y){const map=new Map();map.set('youtube_'+y.id,{name:'YouTube · '+y.id,src:[url],grp:['YouTube'],logo:'',tid:'youtube_'+y.id});return myList=map;}
   const raw = url ? await getText(url, 25000) : txt;
   const map = mergeTV(parseM3U(raw, '', true));
   if (!map.size) { const e = new Error('none'); e.none = true; throw e; }
@@ -930,6 +951,7 @@ $('#list').addEventListener('click', e => {
 
 /* ---- Kontroller ---- */
 $('#play').onclick = () => {
+  if(current&&current.src&&parseYoutube(current.src[srcIdx])&&!$('#youtubeFrame').hidden){youtubeRequestedPlaying=!youtubeRequestedPlaying;youtubeCommand(youtubeRequestedPlaying?'playVideo':'pauseVideo');setPlaying(youtubeRequestedPlaying);return;}
   if (!current) { if (FAVS.length) playItem(FAVS[0], FAVS, 0); else toast('Önce arama yapıp bir kanal seçin'); return; }
   if (!hls && !video.getAttribute('src')) return loadStream();
   if (video.paused) { video.play().catch(() => {}); setPlaying(true); } else { video.pause(); setPlaying(false); $('#live').textContent = 'DURDU'; }
@@ -1037,6 +1059,7 @@ $('#m3uSave').onclick = async () => {
   try {
     const m = await loadMy(true); msg.textContent = '✅ ' + m.size + ' kanal yüklendi. Aramada 📋 Listem sekmesini kullanın.';
     $('#m3uUrl').value = url; toast('Liste yüklendi: ' + m.size + ' kanal'); closeModal(); search.value = ''; setMode('list');
+    if(parseYoutube(url)){const videos=tvFilter(m,[], 'my_','YouTube',200);if(videos.length)playItem(videos[0],videos,0);}
   } catch(e) {
     LS.set('halil_tv_m3u_url', oldU || ''); LS.set('halil_tv_m3u_text', oldT || ''); myList = null;
     msg.textContent = e && e.none ? 'Listede kanal bulunamadı. M3U biçimini (#EXTINF satırları) kontrol edin.' : 'Liste alınamadı (' + errDetail(e) + '). Adresi ve internet bağlantısını kontrol edin.';
