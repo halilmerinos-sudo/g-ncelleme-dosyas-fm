@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1426">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
-<meta name="app-version" content="2026.11.27.17">
+<meta name="app-version" content="2026.11.27.18">
 <script>
 // Kendini güncelleme: kayıtlı (indirilmiş) sürüm bu dosyadakinden yeniyse onu çalıştırır; açılmazsa 9 sn sonra eski sürüme döner.
 (function(){
@@ -289,7 +289,8 @@ html.kbopen .modal{padding-bottom:var(--kbh,260px)}
    <button type="button" class="sq go" id="goBtn" title="Ara" aria-label="Ara">🔍</button>
   </div>
   <div class="chips">
-   <button type="button" class="chip fav" id="favBtn">⭐ Favoriler</button>
+   <button type="button" class="chip fav" id="favBtn">⭐ TV / Radyo Favorileri</button>
+   <button type="button" class="chip fav" id="musicFavBtn">🎵 Müzik Favorileri</button>
    <button type="button" class="chip on" id="mTv">📺 TV</button>
    <button type="button" class="chip" id="mRadio">📻 Radyo</button>
    <button type="button" class="chip" id="mList">📋 Listem</button>
@@ -826,11 +827,13 @@ function toggleFav(it){
   if (i >= 0) { FAVS.splice(i, 1); toast('Favorilerden çıkarıldı'); } else { FAVS.push(JSON.parse(JSON.stringify(it))); toast('⭐ Favorilere eklendi'); }
   saveFavs(); render();
 }
-function moveFav(id, d){ const i = FAVS.findIndex(f => f.id === id), n = i + d; if (i < 0 || n < 0 || n >= FAVS.length) return; [FAVS[i], FAVS[n]] = [FAVS[n], FAVS[i]]; saveFavs(); render(); }
+function moveFav(id, d){ const i = FAVS.findIndex(f => f.id === id); if (i < 0) return; const music = FAVS[i].type === 'music'; let n = i + d; while (n >= 0 && n < FAVS.length && (FAVS[n].type === 'music') !== music) n += d; if (n < 0 || n >= FAVS.length) return; [FAVS[i], FAVS[n]] = [FAVS[n], FAVS[i]]; saveFavs(); render(); }
 function render(){
   const q = fold(search.value); sections = []; let h = '';
   if (res.length) sections.push({t:mode === 'tv' ? '📺 TV SONUÇLARI' : mode === 'radio' ? '📻 RADYO SONUÇLARI' : mode === 'music' ? '🎵 MÜZİK SONUÇLARI · TÜRKİYE' : '📋 LİSTEM', k:'res', items:res, c:'var(--c)'});
-  sections.push({t:'⭐ FAVORİLERİM', k:'fav', items:q ? FAVS.filter(f => fold(f.name + ' ' + f.sub).includes(q)) : FAVS, c:'var(--a)'});
+  const visibleFavs = q ? FAVS.filter(f => fold(f.name + ' ' + (f.sub || '')).includes(q)) : FAVS;
+  sections.push({t:'🎵 MÜZİK FAVORİLERİM', k:'fav', items:visibleFavs.filter(f => f.type === 'music'), c:TYPE.music.c});
+  sections.push({t:'⭐ TV / RADYO FAVORİLERİM', k:'fav', items:visibleFavs.filter(f => f.type !== 'music'), c:'var(--a)'});
   sections.forEach((s, si) => {
     h += '<div class="sec" style="color:' + s.c + '">' + s.t + '</div>';
     if (!s.items.length) { h += '<div class="empty">' + (s.k === 'fav' ? (FAVS.length ? 'Eşleşen favori yok.' : 'Henüz favori yok.<br>Arayıp bulduğunuza ☆ basın; kalıcı saklanır.') : '') + '</div>'; return; }
@@ -1130,30 +1133,33 @@ $('#svUrlBtn').onclick = async () => {
 };
 
 /* ---- Favoriler paneli: kaydırma yok, sayfa sayfa (▲ Yukarı / ▼ Aşağı) ---- */
-const fvp = $('#favs'); let fvPage = 0, fvPer = 6;
+const fvp = $('#favs'); let fvPage = 0, fvPer = 6, fvMusic = false;
+const panelFavs = () => FAVS.filter(f => (f.type === 'music') === fvMusic);
 const favRow = (it, gi) => '<div class="row' + (current && current.id === it.id ? ' active' : '') + '" data-id="' + esc(it.id) + '" data-g="' + gi + '"><div class="av" style="background:' + TYPE[it.type].c + '">' + (it.img && OPT.logos ? '<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" data-ab="' + esc(it.ab || '') + '" src="' + esc(it.img) + '">' : esc(it.ab || TYPE[it.type].ico)) + '</div><div class="ri" data-a="play"><div class="rn">' + esc(it.name) + '</div><div class="rs">' + TYPE[it.type].ico + ' ' + (deadIds.has(it.id) ? '⚠ açılamadı · ' : '') + esc(it.sub || '') + '</div></div><div class="rb"><button type="button" data-a="up">▲</button><button type="button" data-a="down">▼</button><button type="button" class="d" data-a="del">✕</button></div></div>';
 function fvRender(){
   const body = $('#fvBody'); fvPer = Math.max(2, Math.floor((body.clientHeight + 8) / 86));
-  const pages = Math.max(1, Math.ceil(FAVS.length / fvPer)); fvPage = Math.max(0, Math.min(fvPage, pages - 1));
+  const items = panelFavs();
+  const pages = Math.max(1, Math.ceil(items.length / fvPer)); fvPage = Math.max(0, Math.min(fvPage, pages - 1));
   const from = fvPage * fvPer;
-  $('#fvTitle').textContent = '⭐ Favoriler (' + FAVS.length + ')'; $('#fvPage').textContent = 'Sayfa ' + (fvPage + 1) + ' / ' + pages;
-  body.innerHTML = FAVS.length ? FAVS.slice(from, from + fvPer).map((it, i) => favRow(it, from + i)).join('') : '<div class="empty">Henüz favori yok.<br>Arayıp bulduğunuz kanalda ☆ düğmesine basın.</div>';
+  $('#fvTitle').textContent = (fvMusic ? '🎵 Müzik Favorileri (' : '⭐ TV / Radyo Favorileri (') + items.length + ')'; $('#fvPage').textContent = 'Sayfa ' + (fvPage + 1) + ' / ' + pages;
+  body.innerHTML = items.length ? items.slice(from, from + fvPer).map(it => favRow(it, FAVS.findIndex(f => f.id === it.id))).join('') : '<div class="empty">Henüz favori yok.<br>Arayıp bulduğunuz kanalda ☆ düğmesine basın.</div>';
   body.querySelectorAll('.av img').forEach(im => im.addEventListener('error', () => im.replaceWith(document.createTextNode(im.dataset.ab || ''))));
   $('#fvUp').disabled = fvPage === 0; $('#fvDown').disabled = fvPage >= pages - 1;
 }
-function openFavs(){
+function openFavs(kind){
+  fvMusic = typeof kind === 'boolean' ? kind : !!(current && current.type === 'music');
   fvp.classList.add('show'); fvRender();                                  // yükseklik ölçümü için önce göster
-  const gi = current ? FAVS.findIndex(f => f.id === current.id) : -1; fvPage = gi >= 0 ? Math.floor(gi / fvPer) : 0; fvRender();
+  const gi = current ? panelFavs().findIndex(f => f.id === current.id) : -1; fvPage = gi >= 0 ? Math.floor(gi / fvPer) : 0; fvRender();
 }
 const fvClose = () => fvp.classList.remove('show');
-$('#favBtn').onclick = openFavs; $('#fvClose').onclick = fvClose;
+$('#favBtn').onclick = () => openFavs(false); $('#musicFavBtn').onclick = () => openFavs(true); $('#fvClose').onclick = fvClose;
 $('#fvUp').onclick = () => { fvPage--; fvRender(); }; $('#fvDown').onclick = () => { fvPage++; fvRender(); };
 $('#fvBody').addEventListener('click', e => {
   const row = e.target.closest('.row'); if (!row) return; const gi = +row.dataset.g, it = FAVS[gi]; if (!it) return;
   const a = (e.target.closest('[data-a]') || {dataset:{}}).dataset.a;
-  if (a === 'up' || a === 'down') { moveFav(it.id, a === 'up' ? -1 : 1); fvPage = Math.floor(FAVS.findIndex(f => f.id === it.id) / fvPer); fvRender(); }
+  if (a === 'up' || a === 'down') { moveFav(it.id, a === 'up' ? -1 : 1); fvPage = Math.floor(panelFavs().findIndex(f => f.id === it.id) / fvPer); fvRender(); }
   else if (a === 'del') { toggleFav(it); fvRender(); }
-  else if (a === 'play') { playItem(it, FAVS, gi); fvClose(); }
+  else if (a === 'play') { const items = panelFavs(); playItem(it, items, items.findIndex(f => f.id === it.id)); fvClose(); }
 });
 window.addEventListener('resize', () => { if (fvp.classList.contains('show')) fvRender(); });
 document.addEventListener('keydown', e => {
