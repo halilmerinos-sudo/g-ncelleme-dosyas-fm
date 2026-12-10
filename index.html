@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1426">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
-<meta name="app-version" content="2026.11.27.19">
+<meta name="app-version" content="2026.11.27.20">
 <script>
 // Kendini güncelleme: kayıtlı (indirilmiş) sürüm bu dosyadakinden yeniyse onu çalıştırır; açılmazsa 9 sn sonra eski sürüme döner.
 (function(){
@@ -789,10 +789,11 @@ async function sRadio(q, partial){
   return byScore().slice(0, lim);
 }
 async function runSearch(){
+  clearTimeout(autoSearchTimer);
   const q = search.value.trim(), my = ++sTok;
   if (!online) { $('#status').textContent = '⚠ İnternet bağlantısı yok'; return; }
   $('#status').textContent = 'Aranıyor...'; res = []; render();
-  try { res = mode === 'music' ? await sMusic(q) : mode === 'list' ? await sList(q) : mode === 'tv' ? await sTV(q, part => { if (my === sTok) { res = part; render(); $('#status').textContent = part.length + ' sonuç, kategori taranıyor…'; } }) : await sRadio(q, part => { if (my === sTok) { res = part; render(); $('#status').textContent = part.length + ' sonuç, ek sonuçlar aranıyor…'; } }); }
+  try { const found = mode === 'music' ? await sMusic(q) : mode === 'list' ? await sList(q) : mode === 'tv' ? await sTV(q, part => { if (my === sTok) { res = part; render(); $('#status').textContent = part.length + ' sonuç, kategori taranıyor…'; } }) : await sRadio(q, part => { if (my === sTok) { res = part; render(); $('#status').textContent = part.length + ' sonuç, ek sonuçlar aranıyor…'; } }); if (my !== sTok) return; res = found; }
   catch(e) { if (my !== sTok) return; logEv('arama-hata', mode + ' ' + errDetail(e)); res = []; render();
     if (e && e.needQuery) { $('#status').textContent = 'Şarkı veya sanatçı adı yazın; Müzik sekmesinde yalnızca Türkiye kayıtları aranır.'; return; }
     if (e && e.empty) { $('#status').textContent = 'Henüz liste eklenmedi. ➕ düğmesinden M3U adresi girin.'; return; }
@@ -803,22 +804,37 @@ async function runSearch(){
   if (mode === 'music') $('#status').textContent = res.length ? res.length + ' parça listelendi.' + (res.total > res.length ? ' Aranan kayıt sayısı: ' + res.total + '.' : '') : 'Türkiye etiketli parça bulunamadı. Sanatçı adını tek başına ya da şarkı adını kısa yazarak yeniden deneyin.';
 }
 function setMode(m){
+  clearTimeout(autoSearchTimer);
   mode = m; res = []; sTok++;
   $('#mTv').classList.toggle('on', m === 'tv'); $('#mRadio').classList.toggle('on', m === 'radio'); $('#mList').classList.toggle('on', m === 'list'); $('#mMusic').classList.toggle('on', m === 'music');
   search.placeholder = m === 'music' ? 'Şarkı veya sanatçı adı' : 'Kanal, tür ya da şehir ara';
-  $('#status').textContent = m === 'music' ? 'Şarkı veya sanatçı yazıp 🔍 ile arayın. Kaynak: Internet Archive (YouTube değil), yalnızca Türkiye etiketli kayıtlar, tam parça (30 saniye kırpması yok).' : m === 'tv' ? 'Türkiye kanalları aranır. 🔍 ile arayın; "sinema", "haber", "spor" gibi kelimeler de yazabilirsiniz.' : m === 'radio' ? 'Türkiye FM / radyo istasyonları aranır. Boş bırakıp 🔍 ile popülerleri görün.' : 'Kendi M3U listenizde aranır. Boş bırakıp 🔍 ile tüm listeyi görün.';
+  $('#status').textContent = m === 'music' ? 'En az 3 harf veya rakam yazın; arama otomatik başlar. 🔍 ile de arayabilirsiniz. Kaynak: Internet Archive (YouTube değil), yalnızca Türkiye etiketli kayıtlar, tam parça (30 saniye kırpması yok).' : m === 'tv' ? 'Türkiye kanalları aranır. En az 3 harf veya rakamla otomatik arama başlar; "sinema", "haber", "spor" gibi kelimeler de yazabilirsiniz.' : m === 'radio' ? 'Türkiye FM / radyo istasyonları aranır. En az 3 harf veya rakamla otomatik arama başlar. Boş bırakıp 🔍 ile popülerleri görün.' : 'Kendi M3U listenizde aranır. Boş bırakıp 🔍 ile tüm listeyi görün.';
   render();
 }
 $('#mTv').onclick = () => setMode('tv'); $('#mRadio').onclick = () => setMode('radio'); $('#mList').onclick = () => setMode('list'); $('#mMusic').onclick = () => setMode('music');
 $('#goBtn').onclick = runSearch;
 $('#status').addEventListener('click', e => { if (e.target.id === 'retry') runSearch(); });
-let rq = 0; search.addEventListener('input', () => { if (rq) return; rq = requestAnimationFrame(() => { rq = 0; render(); }); });      // yazarken yalnızca favoriler süzülür, internete gidilmez
+let rq = 0, autoSearchTimer = null;
+const searchCharCount = q => q.replace(/[^0-9a-zçğıöşüâîû]/gi, '').length;
+function scheduleAutoSearch(e){
+  clearTimeout(autoSearchTimer); sTok++;
+  if (!rq) rq = requestAnimationFrame(() => { rq = 0; render(); });
+  if (e && e.isComposing) return;
+  const q = search.value.trim();
+  if (searchCharCount(q) < 3) return;
+  const m = mode;
+  autoSearchTimer = setTimeout(() => {
+    if (search.value.trim() === q && mode === m) runSearch();
+  }, 500);
+}
+search.addEventListener('input', scheduleAutoSearch);
+search.addEventListener('compositionend', () => scheduleAutoSearch());
 search.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); runSearch(); } });
 function keyboard(){
   try { search.blur(); search.focus(); search.click(); const n = search.value.length; search.setSelectionRange(n, n); } catch(e){}
   setTimeout(() => { if (document.activeElement !== search) { try { search.focus(); } catch(e){} } }, 150);
 }
-$('#clear').onclick = () => { search.value = ''; res = []; sTok++; $('#status').textContent = ''; render(); keyboard(); };
+$('#clear').onclick = () => { clearTimeout(autoSearchTimer); search.value = ''; res = []; sTok++; $('#status').textContent = ''; render(); keyboard(); };
 document.querySelector('.sw').addEventListener('pointerup', e => { if (e.target !== search && e.target.id !== 'clear') keyboard(); });
 
 /* ---- Liste ---- */
