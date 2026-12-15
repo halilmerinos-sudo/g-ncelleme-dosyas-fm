@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1426">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
-<meta name="app-version" content="2026.11.27.29">
+<meta name="app-version" content="2026.11.27.30">
 <script>
 // Kendini güncelleme: kayıtlı (indirilmiş) sürüm bu dosyadakinden yeniyse onu çalıştırır; açılmazsa 9 sn sonra eski sürüme döner.
 (function(){
@@ -239,6 +239,23 @@ html.kbopen .modal{padding-bottom:var(--kbh,260px)}
 @media (orientation:landscape) and (min-width:700px){
  .player .chip{font-size:13px;min-height:36px;border-radius:12px}
 }
+
+/* Renkli arama alanı ve daha büyük medya düğmeleri. */
+.search{background:linear-gradient(110deg,#123c55,#203b68);border:2px solid #55d7ee;color:#f7fcff;font-weight:700;box-shadow:0 0 0 1px #55d7ee22}
+.search::placeholder{color:#d2e9fa;opacity:1;font-weight:500}
+.search:focus{border-color:#ffd477;box-shadow:0 0 0 3px #ffd47733}
+.clear{background:#183851;border-color:#55d7ee;color:#ffe19a}
+.sq.go{background:linear-gradient(135deg,#ffe1a0,#f7ac3f);border-color:#ffe1a0;color:#14213a}
+.player .chips{gap:7px}
+.player .chip{min-height:48px;font-size:16px;font-weight:900;padding:7px 8px}
+.player #mTv,.player #mRadio,.player #mList,.player #mMusic,.player #listBtn{padding:7px 6px}
+.player #favBtn,.player #musicFavBtn{padding:8px}
+@media (orientation:landscape) and (min-width:700px){
+ .player .chip{min-height:44px;font-size:16px;border-radius:13px}
+}
+html[data-theme=light] .search{background:linear-gradient(110deg,#d7f4ff,#dce7ff);color:#102b47;border-color:#087f9b}
+html[data-theme=light] .search::placeholder{color:#35536e}
+html[data-theme=light] .clear{background:#e7f4ff;color:#805100;border-color:#087f9b}
 </style>
 </head>
 <body>
