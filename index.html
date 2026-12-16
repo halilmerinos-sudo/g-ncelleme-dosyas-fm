@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1426">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
-<meta name="app-version" content="2026.11.27.30">
+<meta name="app-version" content="2026.11.27.31">
 <script>
 // Kendini güncelleme: kayıtlı (indirilmiş) sürüm bu dosyadakinden yeniyse onu çalıştırır; açılmazsa 9 sn sonra eski sürüme döner.
 (function(){
@@ -360,14 +360,15 @@ html[data-theme=light] .clear{background:#e7f4ff;color:#805100;border-color:#087
   <div class="sh2">GENEL AYARLAR</div>
   <label class="tg"><input type="checkbox" id="o_logos"> Liste ve kapakta radyo/TV logolarını göster (düşük bellekli ekranda kapalı kalması önerilir)</label>
   <label class="tg"><input type="checkbox" id="o_ms"> Araç / direksiyon medya düğmeleri ve medya bilgisi (değişiklik yeniden açılışta geçerli olur)</label>
-  <div class="rg"><span>Yazı boyutu</span><input type="range" id="o_zoom" min="85" max="140" step="5" value="100"><b id="o_zoom_v">100 %</b></div>
+  <div class="rg"><span>Yayın tamponu</span><select id="bufferMode"><option value="20">20 sn · düşük bellek</option><option value="40">40 sn · dengeli</option><option value="60">60 sn · dalgalı bağlantı</option></select></div><div class="note">Tampon süreleri hedef değerdir; kaynak yayının sağladığı veriyle sınırlıdır. Değişiklik sonraki yayın açılışında uygulanır.</div><button type="button" class="btn gray" id="favExport">⬇ Favorileri yedekle</button><label>Favori yedeği yükle<input type="file" id="favImport" accept="application/json,.json"></label>
+   <div class="rg"><span>Yazı boyutu</span><input type="range" id="o_zoom" min="85" max="140" step="5" value="100"><b id="o_zoom_v">100 %</b></div>
   <div class="note">Liste, oynatıcı ve düğme yazıları büyür/küçülür. Telefonda 115–130 % rahat okunur.</div>
   <div class="note" id="updMsg"></div>
   <div id="updProg" hidden><div class="ptxt" id="updPtxt"></div><div class="pbar" id="updPbar"><i id="updFill"></i></div></div>
   <button type="button" class="btn" id="updSave">Kaydet</button>
   <button type="button" class="btn gray" id="updCheck">🔍 Şimdi kontrol et</button>
   <button type="button" class="btn" id="updGo" disabled>⬇ Yeni sürümü yükle</button>
-  <button type="button" class="btn gray" id="updRemove">↺ Yerleşik sürümü yükle (2026.11.27.29)</button>
+  <button type="button" class="btn gray" id="updRemove">↺ Yerleşik sürümü yükle (2026.11.27.31)</button>
   <button type="button" class="btn gray" id="updClose">Kapat</button>
  </div>
 </div>
@@ -508,14 +509,34 @@ $('#errClose').onclick = () => { $('#errbar').hidden = true; };
 $('#errReload').onclick = () => location.reload();                                  // yenileme yalnızca bu düğmeyle, elle
 const errDetail = e => e && e.status ? 'HTTP ' + e.status : e && e.name === 'AbortError' ? 'zaman aşımı' : (e && e.message) || 'ağ hatası';
 /* ---- Güvenlik: sayfa hiçbir koşulda sunucuya form göndermesin / başka adrese gitmesin ---- */
-try { if (window.navigation && navigation.addEventListener) navigation.addEventListener('navigate', e => { if (e.cancelable && !e.hashChange && !e.downloadRequest && (e.navigationType === 'push' || e.navigationType === 'replace')) { logEv('yönlendirme-engellendi', hostOf(e.destination && e.destination.url)); e.preventDefault(); } }); } catch(e){}
+try { if (window.navigation && navigation.addEventListener) navigation.addEventListener('navigate', e => { if (window.__allowBuiltinNavigation && e.destination && new URL(e.destination.url).pathname.endsWith('/yerlesik.html')) return; if (e.cancelable && !e.hashChange && !e.downloadRequest && (e.navigationType === 'push' || e.navigationType === 'replace')) { logEv('yönlendirme-engellendi', hostOf(e.destination && e.destination.url)); e.preventDefault(); } }); } catch(e){}
 document.addEventListener('submit', e => { e.preventDefault(); e.stopPropagation(); }, true);
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && b.type === 'submit') e.preventDefault(); }, true);
 ['keydown', 'keypress'].forEach(n => document.addEventListener(n, e => { if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') e.preventDefault(); }, true));
 
 const TYPE = {tv:{ico:'📺', l:'TV', c:'#36e4ff'}, radio:{ico:'📻', l:'RADYO', c:'#43f09b'}, music:{ico:'🎵', l:'MÜZİK', c:'#c4a1ff'}};
-let FAVS = []; try { const a = JSON.parse(LS.get('halil_tv_favs_v3') || LS.get('halil_tv_favs_v2') || '[]'); if (Array.isArray(a)) FAVS = a.filter(f => f && (f.type === 'tv' || f.type === 'radio') && Array.isArray(f.src) && f.src.length); } catch(e){}
-const saveFavs = () => LS.set('halil_tv_favs_v3', JSON.stringify(FAVS));
+function normalizeFavs(items){
+  if (!Array.isArray(items)) return [];
+  const seen = new Set(); return items.filter(f => {
+    if (!f || !f.id || seen.has(f.id) || !Array.isArray(f.src) || !f.src.length) return false;
+    if (!f.type && String(f.id).startsWith('ia_')) f.type = 'music';
+    if (!TYPE[f.type]) return false; seen.add(f.id); return true;
+  });
+}
+function readFavs(){
+  for (const key of ['halil_tv_favs_v3','halil_tv_favs_backup_v4','halil_tv_favs_v2']) {
+    try { const raw=localStorage.getItem(key); if(raw===null) continue; const items=JSON.parse(raw); if(Array.isArray(items)) return normalizeFavs(items); } catch(e){}
+  } return [];
+}
+let FAVS = readFavs();
+const saveFavs = () => {
+  const text=JSON.stringify(FAVS);
+  try { localStorage.setItem('halil_tv_favs_v3',text); if(localStorage.getItem('halil_tv_favs_v3')!==text) throw new Error('Kayıt doğrulanamadı'); }
+  catch(e) { toast('⚠ Favori kalıcı kaydedilemedi. Tarayıcı depolaması dolu veya kapalı. Listeleri dışa aktarın.',6000); return false; }
+  try { localStorage.setItem('halil_tv_favs_backup_v4',text); } catch(e){}
+  return true;
+};
+
 const deadIds = new Set();
 let hls = null, current = null, srcIdx = 0, token = 0, queue = [], qIdx = 0, res = [], sections = [];
 let selectedFav = null;
@@ -574,22 +595,25 @@ function showNow(){
     navigator.mediaSession.metadata = new MediaMetadata({title: it.name, artist: it.sub || T.l, album: 'Canlı TV Pro', artwork: it.img && OPT.logos ? [{src: it.img, sizes: '256x256'}] : []});
   } catch(e){} }
 }
+let stallSince = 0, stallRecoveries = 0, resumeAt = 0;
+let bufferSeconds = Math.max(20,Math.min(60,+LS.get('halil_tv_buffer_seconds') || (LITE?20:40)));
 let skipDir = 0, skipLeft = 0;
-function playItem(it, list, i, keep){ if (!keep) skipDir = 0; if (list) { queue = list; qIdx = i; } current = it; if(it.type === 'tv' && svOn && !svPrev) svHide(); try { LS.set('halil_tv_last', JSON.stringify(it)); } catch(e){} logEv('oynat', it.name + ' @ ' + hostOf(it.src && it.src[0] || '')); srcIdx = 0; showNow(); loadStream(); }
+function playItem(it, list, i, keep){ stallRecoveries=0; stallSince=0; resumeAt=0; if (!keep) skipDir = 0; if (list) { queue = list; qIdx = i; } current = it; if(it.type === 'tv' && svOn && !svPrev) svHide(); try { LS.set('halil_tv_last', JSON.stringify(it)); } catch(e){} logEv('oynat', it.name + ' @ ' + hostOf(it.src && it.src[0] || '')); srcIdx = 0; showNow(); loadStream(); }
 function loadStream(){
   const it = current; if (!it || !it.src || !it.src.length) return;
-  destroy(); const my = token;
+  destroy(); stallSince=0; const my = token;
   if (!online) { setPlaying(false); $('#live').textContent = 'BAĞLANTI YOK'; return toast('⚠ İnternet bağlantısı yok'); }
   const url = it.src[srcIdx], fail = () => { if (my === token) { logEv('yayın-hata', it.name + ' @ ' + hostOf(url) + ' ' + memNow() + (video.error ? ' kod ' + video.error.code + (video.error.message ? ' ' + String(video.error.message).slice(0, 50) : '') : '')); tryNext(); } };
   loading(true); $('#live').textContent = 'BAĞLANIYOR';
   setTimeout(() => { if (my === token && video.paused && !video.currentTime) tryNext(); }, 20000);
   if (/\.m3u8(\?|$)/i.test(url) && window.Hls && Hls.isSupported()) {
-    hls = new Hls(); hls.loadSource(url); hls.attachMedia(video);
+    hls = new Hls({maxBufferLength:bufferSeconds,maxMaxBufferLength:Math.max(60,bufferSeconds),maxBufferSize:(LITE?24:48)*1024*1024,backBufferLength:15,liveSyncDurationCount:4,liveMaxLatencyDurationCount:10,capLevelToPlayerSize:true,abrBandWidthFactor:0.7,fragLoadingMaxRetry:4,fragLoadingRetryDelay:1000,fragLoadingMaxRetryTimeout:10000,manifestLoadingMaxRetry:3,levelLoadingMaxRetry:3}); hls.loadSource(url); hls.attachMedia(video);
     hls.on(Hls.Events.MANIFEST_PARSED, () => { if (my === token) video.play().catch(() => {}); });
-    let rec = false;
+    let rec = false, netRetries = 0;
     hls.on(Hls.Events.ERROR, (e, d) => {
       if (!d.fatal || my !== token) return;
       logEv('hls', d.type + '/' + d.details + (d.response ? ' ' + d.response.code : ''));
+      if (d.type === Hls.ErrorTypes.NETWORK_ERROR && netRetries < 2) { netRetries++; const engine=hls; setTimeout(() => { if(my===token && hls===engine) engine.startLoad(); },1000*netRetries); return; }
       if (d.type === Hls.ErrorTypes.MEDIA_ERROR && !rec) { rec = true; hls.recoverMediaError(); return; }
       fail();
     });
@@ -606,8 +630,9 @@ function tryNext(){
     else toast('Art arda 5 kanal açılamadı. Bağlantıyı kontrol edin.', 4000);
   }
 }
-video.addEventListener('playing', () => { if (current) deadIds.delete(current.id); loading(false); setPlaying(true); $('#live').textContent = 'CANLI'; });
-video.addEventListener('waiting', () => { if (current) loading(true); });
+video.addEventListener('playing', () => { stallSince=0; if (current) deadIds.delete(current.id); loading(false); setPlaying(true); $('#live').textContent = 'CANLI'; });
+video.addEventListener('waiting', () => { if (current) {loading(true);if(!stallSince)stallSince=Date.now();} });
+video.addEventListener('stalled', () => { if(current&&!video.paused&&!stallSince)stallSince=Date.now(); });
 video.addEventListener('pause', () => { if (hls || video.getAttribute('src')) setPlaying(false); });
 function step(d, auto){
   if (!queue.length) { if (!FAVS.length) { toast('Önce bir kanal seçin ya da favori ekleyin'); return; } queue = FAVS; qIdx = current ? Math.max(0, FAVS.findIndex(f => f.id === current.id)) : (d > 0 ? -1 : 0); }
@@ -636,7 +661,8 @@ const iaTRDiacritic = /[ışğüöçİŞĞÜÖÇ]/;
 function iaLooksTurkish(d){
   if (iaTurkish(d)) return true;
   const t = iaText(d.title) + ' ' + iaText(d.creator);
-  return iaTRDiacritic.test(t) || /t[üu]rk[üi]?|arabesk|t[üu]rk[üu]|halk m[üu]zi[ğg]i|sanat m[üu]zi[ğg]i/i.test(t);
+  const known=['ahmet kaya','baris manco','cem karaca','muslum gurses','sezen aksu','ibrahim tatlises','orhan gencebay','ferdi tayfur','zeki muren','neset ertas','selda bagcan','edip akbayram','zulfu livaneli','tarkan','sila','sertab erener','ebru gundes','bulent ersoy','sibel can'];
+  return known.some(name=>iaMatch(t,name)) || iaTRDiacritic.test(t) || /t[üu]rk[üi]?|arabesk|t[üu]rk[üu]|halk m[üu]zi[ğg]i|sanat m[üu]zi[ğg]i/i.test(t);
 }
 async function iaPool(items, work, limit){
   const out = new Array(items.length); let next = 0;
@@ -646,45 +672,57 @@ async function iaPool(items, work, limit){
 }
 function iaDocQuery(q, kind, strict){
   const base = '&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&fl%5B%5D=year&fl%5B%5D=language&fl%5B%5D=subject&fl%5B%5D=collection&fl%5B%5D=downloads&rows=100&page=1&output=json&sort%5B%5D=downloads+desc';
-  const text = kind === 'title' ? 'title:(' + q + ')' : kind === 'creator' ? 'creator:(' + q + ')' : '(' + q + ')';
+  const tokens=q.replace(/[^0-9a-zA-ZçğıöşüÇĞİÖŞÜâîû\s-]/g,' ').split(/\s+/).filter(Boolean); const terms=tokens.map(t=>'\"'+t+'\"').join(' AND ');
+  const text = kind === 'title' ? 'title:(' + terms + ')' : kind === 'creator' ? 'creator:(' + terms + ')' : '(' + terms + ')';
   const tr = strict ? ' AND (language:(turkish OR tur) OR subject:(türk OR turk OR türkiye OR turkey OR anadolu OR istanbul OR arabesk OR türkü OR halk) OR collection:(turkishmusic OR turkish_music) OR title:(türk OR turk))' : '';
   return IA_SEARCH + '?q=' + encodeURIComponent(text + ' AND mediatype:(audio)' + tr) + base;
 }
 function iaTrackName(file, album){
-  let n = String(file.title || file.name || '').replace(/\.[^.]+$/, '').replace(/^[0-9]{1,3}[\s._-]+/, '').trim();
+  let n = String(file.title || file.name || '').replace(/\.[^.]+$/, '').replace(/^y2mate[.]com\s*[-–:]\s*/i,'').replace(/_[A-Za-z0-9_-]{11}$/,'').replace(/^[0-9]{1,3}[\s._-]+/, '').normalize('NFC').trim();
   if (!n || n.length < 2) n = String(album || 'Parça');
   return n;
 }
+
+function iaMatch(text,q){const words=fold(text).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean),query=fold(q).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);return query.length>0&&query.every(t=>words.some(w=>w===t));}
+function iaArtistFocus(d,q){
+ const creator=iaText(d.creator),title=iaText(d.title);
+ return iaMatch(creator,q)||(!/derleme|karisik|various|compilation|mixed|collection/i.test(fold(title))&&iaMatch(title,q));
+}
+
 async function sMusic(q){
   if (!q) { const e = new Error('q'); e.needQuery = true; throw e; }
   const safe = q.replace(/[()"~^:]/g, ' ').replace(/[ ]+/g, ' ').trim();
   const strictUrls = [iaDocQuery(safe, 'title', true), iaDocQuery(safe, 'creator', true), iaDocQuery(safe, 'any', true)];
   const settled = await Promise.allSettled(strictUrls.map(u => getJSON(u, 15000)));
   const docs = [], seen = new Set();
-  const addDocs = list => (list || []).forEach(d => { if (d && d.identifier && !seen.has(d.identifier) && iaLooksTurkish(d)) { seen.add(d.identifier); docs.push(d); } });
+  const addDocs = list => (list || []).forEach(d => { if (d && d.identifier && !seen.has(d.identifier) && iaLooksTurkish(d) && !/kimdir|biyografi|roportaj|podcast|haber bulteni/i.test(fold(iaText(d.title)))) { seen.add(d.identifier); docs.push(d); } });
   settled.forEach(r => { if (r.status === 'fulfilled') addDocs(r.value && r.value.response && r.value.response.docs); });
   if (docs.length < 8) {   // Türkiye etiketli kayıt azsa geniş arama yapılır; yine Türkçe işaretli kayıtlar alınır
     const loose = await Promise.allSettled([iaDocQuery(safe, 'any', false), iaDocQuery(safe, 'creator', false)].map(u => getJSON(u, 15000)));
     loose.forEach(r => { if (r.status === 'fulfilled') addDocs(r.value && r.value.response && r.value.response.docs); });
   }
   if (!docs.length) { const e = new Error('none'); e.none = true; throw e; }
-  docs.sort((a, b) => (Number(b.downloads) || 0) - (Number(a.downloads) || 0));
+  docs.sort((a,b)=>Number(iaArtistFocus(b,safe))-Number(iaArtistFocus(a,safe))||Number(iaMatch(iaText(b.creator),safe))-Number(iaMatch(iaText(a.creator),safe))||(Number(b.downloads)||0)-(Number(a.downloads)||0));
   const picks = docs.slice(0, 36);
   const resolved = await iaPool(picks, async d => {
     const meta = await getJSON(IA_META + encodeURIComponent(d.identifier), 12000), files = iaFiles(meta);
     if (!files.length) return [];
-    const creator = iaText(d.creator), album = iaText(d.title) || d.identifier;
+    const md=meta.metadata||{}, creator=iaText(md.creator)||iaText(d.creator), album=iaText(md.title)||iaText(d.title)||d.identifier;
+    const focused=iaArtistFocus({creator,title:album},safe), explore=fold(safe)==='turk';
     const rows = [];
     files.slice(0, 24).forEach(f => {           // albümün her parçası ayrı satır
       const secs = Number(f.length) || 0;
       if (secs && secs < 25) return;
       const name = iaTrackName(f, album);
+      const fileArtist=iaText(f.artist)||iaText(f.creator);
+      if(!explore && fileArtist && !iaMatch(fileArtist+' '+name,safe))return;
+      if(!explore && !focused && !iaMatch(name+' '+fileArtist,safe))return;
       rows.push({ id:'ia_' + d.identifier + '_' + f.name, type:'music', name,
         sub:'Internet Archive · ' + (creator || 'Sanatçı bilinmiyor') + (d.year ? ' · ' + iaText(d.year) : '') + ' · ' + album + (secs ? ' · ' + Math.floor(secs / 60) + ':' + String(Math.round(secs % 60)).padStart(2, '0') : '') + ' · Tam parça',
-        img:'', ab:creator ? creator.slice(0, 2).toUpperCase() : 'IA', src:[iaUrl(d.identifier, f.name)], album });
+        artist:fileArtist||creator, img:'', ab:creator ? creator.slice(0, 2).toUpperCase() : 'IA', src:[iaUrl(d.identifier, f.name)], album });
     });
     return rows;
-  }, 10);
+  }, !video.paused ? 2 : (LITE?3:5));
   const rows = resolved.flat().filter(Boolean);
   const seenNames = new Set();
   const unique = rows.filter(r => { const k = r.id; if (seenNames.has(k)) return false; seenNames.add(k); return true; });
@@ -830,7 +868,7 @@ async function runSearch(){
   catch(e) { if (my !== sTok) return; logEv('arama-hata', mode + ' ' + errDetail(e)); render();
     if (e && e.needQuery) { $('#status').textContent = 'Şarkı veya sanatçı adı yazın; Müzik sekmesinde yalnızca Türkiye kayıtları aranır.'; return; }
     if (e && e.empty) { $('#status').textContent = 'Henüz liste eklenmedi. ➕ düğmesinden M3U adresi girin.'; return; }
-    if (e && e.none) { $('#status').textContent = 'Listede kanal bulunamadı. M3U biçimini (#EXTINF satırları) kontrol edin.'; return; }
+    if (e && e.none) { $('#status').textContent = mode === 'music' ? 'Bu sanatçı veya şarkıyla eşleşen kayıt bulunamadı; ilgisiz sonuç gösterilmedi.' : 'Listede kanal bulunamadı. M3U biçimini (#EXTINF satırları) kontrol edin.'; return; }
     $('#status').innerHTML = 'Kaynak şu an yanıt vermiyor (' + esc(errDetail(e)) + '). <button type="button" class="retry" id="retry">↻ Tekrar dene</button>'; return; }
   if (my !== sTok) return;
   logEv('arama', mode + ' "' + q.slice(0, 24) + '" → ' + res.length + ' sonuç ' + memNow()); render(); $('#status').textContent = res.length ? (res.total > res.length ? 'İlk ' + res.length + ' / ' + res.total + ' kanal gösteriliyor. Aramayla daraltın.' : res.length + ' sonuç') : 'Sonuç bulunamadı.';
@@ -876,7 +914,7 @@ document.querySelector('.sw').addEventListener('pointerup', e => { if (e.target 
 function toggleFav(it){
   const i = FAVS.findIndex(f => f.id === it.id);
   if (i >= 0) { FAVS.splice(i, 1); toast('Favorilerden çıkarıldı'); } else { FAVS.push(JSON.parse(JSON.stringify(it))); toast('⭐ Favorilere eklendi'); }
-  saveFavs(); render();
+  const saved = saveFavs(); render(); if (!saved) $('#status').textContent = '⚠ Favoriler yalnız bu oturumda tutuluyor; dışa aktararak yedekleyin.';
 }
 function moveFav(id, d){ const i = FAVS.findIndex(f => f.id === id); if (i < 0) return; const music = FAVS[i].type === 'music'; let n = i + d; while (n >= 0 && n < FAVS.length && (FAVS[n].type === 'music') !== music) n += d; if (n < 0 || n >= FAVS.length) return; [FAVS[i], FAVS[n]] = [FAVS[n], FAVS[i]]; saveFavs(); render(); }
 function render(){
@@ -1033,12 +1071,13 @@ const SV_DEF = {enabled:true, openFav:false, delay:20, bg:'#000000', time:'#86c7
   show:{logo:true, name:true, time:true, date:true, hint:true, ghost:true, secs:false},
   k:{logo:100, time:100, name:100, date:100}, g:{img:'sh', op:30, blur:5, size:100, drift:!LITE}};
 const deepMerge = (d, s) => { const r = {}; for (const k in d) r[k] = d[k] && typeof d[k] === 'object' ? deepMerge(d[k], s && typeof s[k] === 'object' ? s[k] : {}) : (s && typeof s[k] === typeof d[k] ? s[k] : d[k]); return r; };
-let SVC = (() => { let o = {}; try { o = JSON.parse(LS.get('halil_tv_saver') || '{}') || {}; } catch(e){} const c = deepMerge(SV_DEF, o); c.imgs = Array.isArray(o.imgs) ? o.imgs.filter(x => x && x.id && x.n) : []; return c; })();
+let SVC = (() => { let o = {}; try { o = JSON.parse(LS.get('halil_tv_saver') || '{}') || {}; } catch(e){} const c = deepMerge(SV_DEF, o); c.imgs = Array.isArray(o.imgs) ? o.imgs.filter(x => x && x.id && x.n) : []; c.hiddenImgs=Array.isArray(o.hiddenImgs)?o.hiddenImgs:[];c.hiddenColors=o.hiddenColors&&typeof o.hiddenColors==='object'?o.hiddenColors:{};return c; })();
 const saveSv = () => LS.set('halil_tv_saver', JSON.stringify(SVC));
 // Bu düzeltmede otomatik açılışı bir kez etkinleştir; sonraki kişisel ayarları koru.
 if (LS.get('halil_tv_saver_auto19') !== '1') { SVC.enabled = true; SVC.delay = 20; saveSv(); LS.set('halil_tv_saver_auto19', '1'); }
 SVC.delay = Number.isFinite(+SVC.delay) && +SVC.delay >= 5 ? +SVC.delay : 20;
-const svAll = () => SV_BUILTIN.concat(SVC.imgs);
+SVC.hiddenImgs=Array.isArray(SVC.hiddenImgs)?SVC.hiddenImgs:[]; SVC.hiddenColors=SVC.hiddenColors&&typeof SVC.hiddenColors==='object'?SVC.hiddenColors:{};
+const svAll = () => SV_BUILTIN.concat(SVC.imgs).filter(m=>!SVC.hiddenImgs.includes(m.id));
 function svSrc(id){ if (GHOSTS[id]) return GHOSTS[id]; const m = SVC.imgs.find(x => x.id === id); return m ? (m.u || LS.get('halil_tv_svimg_' + id) || '') : ''; }
 function applySaver(){
   const sv = $('#saver'), c = SVC, set = (k, v) => sv.style.setProperty(k, v);
@@ -1097,34 +1136,36 @@ function svSync(){
 }
 function renderGal(){
   const cur = SVC.g.img;
-  $('#gal').innerHTML = '<div class="gw"><button type="button" class="gi' + (!cur ? ' on' : '') + '" data-gi=""><span>Yok</span></button></div>' + svAll().map(m =>
-    '<div class="gw"><button type="button" class="gi' + (cur === m.id ? ' on' : '') + '" data-gi="' + esc(m.id) + '"><span>' + esc(m.n) + '</span></button>' + (GHOSTS[m.id] ? '' : '<button type="button" class="gx" data-gx="' + esc(m.id) + '" aria-label="Sil">✕</button>') + '</div>').join('');
+  $('#gal').innerHTML = '<div class="gw"><button type="button" class="gi' + (!cur ? ' on' : '') + '" data-gi=""><span>Siyah / Resimsiz</span></button></div>' + svAll().map(m =>
+    '<div class="gw"><button type="button" class="gi' + (cur === m.id ? ' on' : '') + '" data-gi="' + esc(m.id) + '"><span>' + esc(m.n) + '</span></button>' + (false ? '' : '<button type="button" class="gx" data-gx="' + esc(m.id) + '" aria-label="Sil">✕</button>') + '</div>').join('');
   $('#gal').querySelectorAll('.gi[data-gi]').forEach(b => { const src = b.dataset.gi ? svSrc(b.dataset.gi) : ''; if (src) b.style.backgroundImage = 'url("' + src.replace(/"/g, '%22') + '")'; });
 }
 function buildSv(){
-  $('#svCols').innerHTML = COLS.map(([k, l, ps]) => '<div class="crow"><span>' + l + '</span><div class="cs">' + ps.map(c => '<button type="button" style="background:' + c + '" data-col="' + k + '" data-val="' + c + '" aria-label="' + c + '"></button>').join('') + '<input type="color" data-p="' + k + '"></div></div>').join('');
+  $('#svCols').innerHTML = COLS.map(([k,l,ps])=>'<div class="crow"><span>'+l+'</span><div class="cs">'+Array.from(new Set(ps.concat(getP(k)))).filter(c=>c==='#000000'||!(SVC.hiddenColors[k]||[]).includes(c)).map(c=>'<div style="display:inline-flex;gap:2px;align-items:center"><button type="button" style="background:'+c+'" data-col="'+k+'" data-val="'+c+'" aria-label="'+c+'"></button>'+(c==='#000000'?'':'<button type="button" data-delcol="'+k+'" data-val="'+c+'" aria-label="Rengi sil" style="width:26px;height:26px;border-radius:8px;color:var(--r)">✕</button>')+'</div>').join('')+'<input type="color" data-p="'+k+'"></div></div>').join('');
   svSync(); renderGal(); svMsg('');
 }
 const svChanged = () => { saveSv(); applySaver(); svSync(); };
 ['input', 'change'].forEach(n => svSet.addEventListener(n, e => {
   const t = e.target, p = t.dataset && t.dataset.p; if (!p) return;
-  setP(p, t.type === 'checkbox' ? t.checked : t.type === 'range' ? +t.value : t.value); svChanged();
+  setP(p, t.type === 'checkbox' ? t.checked : t.type === 'range' ? +t.value : t.value); if(t.type==='color'){SVC.hiddenColors[p]=(SVC.hiddenColors[p]||[]).filter(c=>c!==t.value);saveSv();applySaver();buildSv();}else svChanged();
 }));
 svSet.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.col) { setP(t.dataset.col, t.dataset.val); svChanged(); }
+  if(t.dataset.delcol){const k=t.dataset.delcol,c=t.dataset.val;if(c==='#000000')return;SVC.hiddenColors[k]=Array.from(new Set((SVC.hiddenColors[k]||[]).concat(c)));if(getP(k)===c)setP(k,k==='bg'?'#000000':'#ffffff');saveSv();applySaver();buildSv();svMsg('Renk silindi. Siyah korunur.');}
+  else if (t.dataset.col) { setP(t.dataset.col, t.dataset.val); svChanged(); }
   else if (t.dataset.gi !== undefined) { SVC.g.img = t.dataset.gi; if (t.dataset.gi) SVC.show.ghost = true; svChanged(); renderGal(); }
   else if (t.dataset.gx) {
-    const id = t.dataset.gx, i = SVC.imgs.findIndex(x => x.id === id); if (i < 0) return;
-    SVC.imgs.splice(i, 1); try { localStorage.removeItem('halil_tv_svimg_' + id); } catch(e){}
-    if (SVC.g.img === id) SVC.g.img = 'sh'; svChanged(); renderGal(); svMsg('Resim silindi.');
+    const id=t.dataset.gx,i=SVC.imgs.findIndex(x=>x.id===id);
+    if(i>=0)SVC.imgs.splice(i,1);else if(GHOSTS[id])SVC.hiddenImgs=Array.from(new Set(SVC.hiddenImgs.concat(id)));else return;
+    try{localStorage.removeItem('halil_tv_svimg_'+id);}catch(e){}
+    if(SVC.g.img===id){SVC.g.img='';SVC.bg='#000000';}svChanged();renderGal();svMsg('Resim silindi; siyah / resimsiz seçenek korunur.');
   }
 });
 $('#svBtn').onclick = () => { buildSv(); svSet.classList.add('show'); };
 $('#svClose').onclick = () => { kbClose(); svSet.classList.remove('show'); kbT = search; };
 svSet.addEventListener('click', e => { if (e.target === svSet) { kbClose(); svSet.classList.remove('show'); kbT = search; } });
 $('#svPrev').onclick = () => { kbClose(); svSet.classList.remove('show'); svShow(true); };
-$('#svReset').onclick = () => { const imgs = SVC.imgs; SVC = deepMerge(SV_DEF, {}); SVC.imgs = imgs; saveSv(); applySaver(); buildSv(); svMsg('Varsayılan ayarlara dönüldü (eklediğiniz resimler durur).'); };
+$('#svReset').onclick = () => { const imgs = SVC.imgs; SVC = deepMerge(SV_DEF, {}); SVC.imgs = imgs; SVC.hiddenImgs=[];SVC.hiddenColors={}; saveSv(); applySaver(); buildSv(); svMsg('Varsayılan ayarlara dönüldü (eklediğiniz resimler durur).'); };
 $('#svKb').onclick = () => { if (kbOn) kbClose(); else { kbT = $('#svUrl'); kbOpen(); } };
 
 /* ---- Resim ekleme: kâğıt zeminini şeffaflaştırma / kenar yumuşatma ---- */
@@ -1306,7 +1347,7 @@ function applyUpdate(force){
 const updSet = $('#updSet');
 $('#updBtn').onclick = () => {
   $('#updUrl').value = UPD.url; $('#o_logos').checked = OPT.logos; $('#o_ms').checked = OPT.ms; $('#u_check').checked = UPD.check; $('#u_apply').checked = UPD.apply;
-  const builtinVersion = '2026.11.27.29';
+  const builtinVersion = '2026.11.27.31';
   $('#updRemove').textContent = '↺ Yerleşik sürümü yükle (' + builtinVersion + ')';
   $('#updInfo').textContent = 'Yerleşik sürüm: ' + builtinVersion + ' · Sürüm: ' + APP_VERSION + ' · kaynak: ' + srcLabel() + (UPD.last ? ' · son kontrol: ' + new Date(UPD.last).toLocaleString('tr-TR') : '');
   updMsg(pendUpd ? '⬇ Yeni sürüm hazır: ' + pendUpd.ver : ''); $('#updGo').disabled = !pendUpd; updSet.classList.add('show'); kbT = $('#updUrl');
@@ -1347,9 +1388,9 @@ $('#updateResultInstall').onclick = () => { $('#updateResultModal').classList.re
 $('#updGo').onclick = () => applyUpdate(true);
 $('#updGo2').onclick = () => applyUpdate(true); $('#updX').onclick = () => { $('#updbar').hidden = true; };
 $('#updRemove').onclick = async () => {
-  $('#updRemove').disabled = true; setProg(null, 'Yerleşik sürüm 2026.11.27.29 indiriliyor…', true);
+  $('#updRemove').disabled = true; setProg(null, 'Yerleşik sürüm 2026.11.27.31 indiriliyor…', true);
   try {
-    const target = new URL('yerlesik.html', location.href); target.searchParams.set('v', '2026.11.27.29');
+    const target = new URL('yerlesik.html', location.href); target.searchParams.set('v', '2026.11.27.31');
     const response = await fetch(target.href, {cache:'no-store'});
     if (!response.ok) throw new Error('Yerleşik dosya bulunamadı (HTTP ' + response.status + '). Üç dosyayı birlikte yükleyin.');
     let html = '', got = 0; const total = +response.headers.get('content-length') || 0;
@@ -1360,12 +1401,12 @@ $('#updRemove').onclick = async () => {
       } html += decoder.decode();
     } else html = await response.text();
     const version = (html.match(/<meta name="app-version" content="([^"]+)"/) || [])[1];
-    if (version !== '2026.11.27.29' || !html.includes('window.__ready = true')) throw new Error('Yerleşik dosyanın sürümü 2026.11.27.29 değil. Paketteki yerlesik.html dosyasını yükleyin.');
+    if (version !== '2026.11.27.31' || !html.includes('window.__ready = true')) throw new Error('Yerleşik dosyanın sürümü 2026.11.27.31 değil. Paketteki yerlesik.html dosyasını yükleyin.');
     ['halil_tv_app_html', 'halil_tv_app_ver', 'halil_tv_booting'].forEach(k => localStorage.removeItem(k));
     sessionStorage.removeItem('halil_tv_bootdone'); sessionStorage.setItem('halil_tv_install_target', version);
     const o = JSON.parse(LS.get('halil_tv_upd') || '{}'); o.apply = false; LS.set('halil_tv_upd', JSON.stringify(o));
     setProg(100,'Yerleşik sürüm indirildi; program açılıyor…',true); updMsg('Yerleşik sürüm açılıyor…');
-    setTimeout(() => location.replace(target.href), 700);
+    window.__allowBuiltinNavigation=true; setTimeout(() => location.replace(target.href), 700);
   } catch(e) {
     hideProg(); updMsg(e.message); $('#updateResultText').textContent = 'Yükleme tamamlanamadı.\n' + e.message;
     $('#updateResultInstall').hidden = true; $('#updateResultModal').classList.add('show');
@@ -1514,6 +1555,26 @@ $('#dailyReplay').onclick=()=>{kbClose();$('#svSet').classList.remove('show');sh
 $('#dailyClose').onclick=closeDaily;
 syncDaily();const dailyStartup=Date.now();
 setInterval(()=>{if(!autoSaverAllowed()||Date.now()-dailyStartup<3000||!dailyState.enabled||dailyState.day===dailyDate()||!nextDaily(dailyState)||document.querySelector('.modal.show')||document.hidden)return;showDaily(false,false);},1000);
+
+
+video.preload='auto';
+video.addEventListener('loadedmetadata',()=>{if(resumeAt>0&&isFinite(video.duration)&&resumeAt<video.duration){video.currentTime=resumeAt;resumeAt=0;}});
+setInterval(()=>{
+ if(!current||video.paused||video.ended||!online||!stallSince||Date.now()-stallSince<12000)return;
+ if(stallRecoveries>=2){stallSince=0;loading(false);toast('Yayın hâlâ bekliyor. Daha düşük kalite veya başka yayın kaynağı deneyin.',6000);return;}
+ stallRecoveries++;stallSince=0;logEv('tampon','donma kurtarma '+stallRecoveries);
+ if(hls){
+  const pos=hls.liveSyncPosition;
+  if(!isFinite(video.duration)&&Number.isFinite(pos)&&pos>video.currentTime+3)video.currentTime=pos;
+  hls.startLoad();stallSince=Date.now();
+ }else{resumeAt=isFinite(video.duration)?video.currentTime:0;loadStream();stallSince=Date.now();}
+},2000);
+$('#bufferMode').value=String(bufferSeconds);
+$('#bufferMode').onchange=()=>{bufferSeconds=+[20,40,60].find(x=>x===+$('#bufferMode').value)||40;LS.set('halil_tv_buffer_seconds',String(bufferSeconds));updMsg('Tampon hedefi '+bufferSeconds+' saniye. Sonraki yayın açılışında uygulanır.');};
+$('#favExport').onclick=()=>{
+ const blob=new Blob([JSON.stringify({version:1,favorites:FAVS},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='favoriler-yedek.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+$('#favImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text()),rows=normalizeFavs(Array.isArray(obj)?obj:obj.favorites);FAVS=normalizeFavs(FAVS.concat(rows));if(saveFavs())toast(rows.length+' favori yedeği birleştirildi.');render();}catch(err){toast('Geçerli favori yedeği okunamadı.');}e.target.value='';};
 
 /* ---- Başlangıç ---- */
 if (!window.Hls) { const h = document.createElement('script'); h.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js'; document.head.appendChild(h); }
