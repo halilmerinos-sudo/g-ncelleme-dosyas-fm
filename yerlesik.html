@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1426">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
-<meta name="app-version" content="2026.11.27.31">
+<meta name="app-version" content="2026.11.27.35">
 <script>
 // Kendini güncelleme: kayıtlı (indirilmiş) sürüm bu dosyadakinden yeniyse onu çalıştırır; açılmazsa 9 sn sonra eski sürüme döner.
 (function(){
@@ -256,6 +256,297 @@ html.kbopen .modal{padding-bottom:var(--kbh,260px)}
 html[data-theme=light] .search{background:linear-gradient(110deg,#d7f4ff,#dce7ff);color:#102b47;border-color:#087f9b}
 html[data-theme=light] .search::placeholder{color:#35536e}
 html[data-theme=light] .clear{background:#e7f4ff;color:#805100;border-color:#087f9b}
+
+.info{display:flex;align-items:center;gap:10px}
+.now-text{flex:1;min-width:0}
+#nowArtwork{width:54px;height:54px;flex-shrink:0;object-fit:contain;border-radius:10px;background:var(--p2)}
+#nowArtwork[hidden]{display:none}
+@media (orientation:landscape) and (min-width:700px){#nowArtwork{width:44px;height:44px}}
+
+/* .34 — bağımsız görünüm katmanı; yayın motoru değişmez. */
+:root{--wave-a:#39e7ec;--wave-b:#ac61f6;--stage-bg:radial-gradient(ellipse at 50% 70%,#213344,#080d16);--badge-bg:linear-gradient(145deg,#ba54dd,#613da3)}
+html[data-theme=glass]{--bg:#101a24;--p:#182735;--p2:#223447;--ln:#526676;--tx:#f1f6f9;--mu:#b1c1cd;--a:#67ede7;--c:#50dae5;--g:#66e8b1;--r:#f588bd;--ink:#09232b;--wave-a:#36e7e9;--wave-b:#b063f5;--stage-bg:radial-gradient(ellipse at 65% 15%,#153d43,transparent 65%),radial-gradient(ellipse at 15% 100%,#492e65,#0c151f 75%)}
+html[data-theme=cyber]{--bg:#020c14;--p:#071d29;--p2:#0d2936;--ln:#176379;--tx:#ddfbff;--mu:#94c6d1;--a:#49f5f2;--c:#24ddeb;--g:#9afacb;--r:#f188c3;--ink:#02161c;--wave-a:#25edee;--wave-b:#a9fbea;--badge-bg:radial-gradient(circle,#182b3d,#04141e);--stage-bg:repeating-linear-gradient(0deg,#06202d22 0 1px,transparent 1px 20px),repeating-linear-gradient(90deg,#11526122 0 1px,transparent 1px 28px),radial-gradient(ellipse,#0b293b,#010a11)}
+html[data-theme=retro]{--bg:#302117;--p:#51382b;--p2:#6c4d36;--ln:#a28155;--tx:#fff0d4;--mu:#dcc7a6;--a:#edcf93;--c:#8ddbc3;--g:#a6e0ad;--r:#ffb49e;--ink:#342219;--wave-a:#83dfc8;--wave-b:#b8eecb;--badge-bg:linear-gradient(145deg,#806346,#372b23);--stage-bg:radial-gradient(ellipse,#255a55,#102b29 75%)}
+html[data-theme=aurora]{--bg:#0d2428;--p:#15383e;--p2:#24515a;--ln:#528b92;--tx:#e4fafb;--mu:#acd2d6;--a:#53e0db;--c:#7df2ee;--g:#94e8c4;--r:#f4abd6;--ink:#0e3438;--wave-a:#74fff1;--wave-b:#54cdd5;--badge-bg:linear-gradient(140deg,#336670,#224753);--stage-bg:radial-gradient(ellipse at 50% 5%,#39947d55,transparent 65%),radial-gradient(ellipse at 80% 100%,#783a7944,#102d34 75%)}
+html[data-theme=metal]{--bg:#181a1d;--p:#282b30;--p2:#383c42;--ln:#6a6d70;--tx:#f1f2ef;--mu:#bec0c4;--a:#f19a4f;--c:#66d7e0;--g:#a2e5c9;--r:#ffb287;--ink:#25190e;--wave-a:#f39a53;--wave-b:#79dbe7;--badge-bg:linear-gradient(140deg,#454b52,#22252a);--stage-bg:repeating-linear-gradient(0deg,#ffffff04 0 1px,#00000008 1px 3px),radial-gradient(ellipse,#3b424a,#1a1d22)}
+html:is([data-theme=glass],[data-theme=cyber],[data-theme=retro],[data-theme=aurora],[data-theme=metal]) body{background:radial-gradient(ellipse at top right,var(--p2),transparent 65%),var(--bg)}
+html:is([data-theme=glass],[data-theme=cyber],[data-theme=retro],[data-theme=aurora],[data-theme=metal]) :is(.row,.ico,.vol,.box){background:linear-gradient(135deg,var(--p2),var(--p));box-shadow:inset 0 1px 0 #ffffff12,0 3px 12px #0003}
+html:is([data-theme=glass],[data-theme=cyber],[data-theme=retro],[data-theme=aurora],[data-theme=metal]) .search{background:linear-gradient(110deg,var(--p2),var(--p));border-color:var(--c);color:var(--tx)}
+html:is([data-theme=glass],[data-theme=cyber],[data-theme=retro],[data-theme=aurora],[data-theme=metal]) .search::placeholder{color:var(--mu)}
+html:is([data-theme=glass],[data-theme=cyber],[data-theme=retro],[data-theme=aurora],[data-theme=metal]) .clear{background:var(--p2);border-color:var(--c);color:var(--a)}
+html:is([data-theme=glass],[data-theme=cyber],[data-theme=retro],[data-theme=aurora],[data-theme=metal]) .sq.go{background:var(--a);border-color:var(--a);color:var(--ink)}
+html[data-theme=cyber] :is(.tv,.row.active,.chip.on){box-shadow:0 0 12px #23e8ee35,inset 0 0 10px #23e8ee15;border-color:var(--a);border-radius:6px}
+html[data-theme=retro] #app{background:repeating-linear-gradient(2deg,#b5844c10 0 2px,transparent 2px 7px),linear-gradient(100deg,#714b32aa,#37231a88)}
+html[data-theme=retro] .tv{border:8px solid #b3976b;box-shadow:0 0 0 3px #3b291d,inset 0 0 12px #000;border-radius:22px}
+html[data-theme=retro] .chip{background:linear-gradient(#a58a61,#6d5336);border-color:#c6a97b;color:#fff0d4;border-radius:10px}
+html[data-theme=retro] .chip.on{background:linear-gradient(#ffe4a8,#bc955d);color:#35271b}
+html[data-theme=metal] :is(.tv,.row,.ico,.chip,.vol){background-image:repeating-linear-gradient(0deg,#ffffff04 0 1px,#00000008 1px 3px),linear-gradient(135deg,#42464c,#22252a);border-radius:8px;box-shadow:inset 0 1px 1px #fff3,0 2px 5px #0006}
+html[data-theme=metal] .chip.on{background:linear-gradient(#ffc07c,#cb7d39);color:#2b1a0d}
+#theme{width:96px;font-size:16px;font-weight:800;white-space:nowrap}
+.cover.show{background:var(--stage-bg);font-size:initial}
+.music-stage{width:100%;height:100%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;padding:32px 15px 15px}
+.music-stage:before{content:'';position:absolute;width:75%;height:1px;top:67%;background:linear-gradient(90deg,transparent,var(--wave-a),transparent);opacity:.35}
+.music-badge{position:relative;z-index:1;width:clamp(62px,10vh,90px);height:clamp(62px,10vh,90px);display:grid;place-items:center;border-radius:20px;background:var(--badge-bg);box-shadow:inset 0 1px 1px #fff3,0 0 30px #a456c935;border:1px solid #ffffff33}
+.music-badge svg{width:55%;height:55%;fill:#f6f1fb;filter:drop-shadow(0 2px 3px #0005)}
+.music-wave{position:relative;z-index:1;width:min(85%,360px);height:58px;display:flex;align-items:center;justify-content:center;gap:3px}
+.music-wave i{flex:1;max-width:4px;height:var(--bar);border-radius:4px;background:linear-gradient(0deg,var(--wave-b),var(--wave-a));box-shadow:0 0 7px color-mix(in srgb,var(--wave-a) 45%,transparent);transform:scaleY(.38);animation:musicPulse var(--speed) ease-in-out var(--delay) infinite alternate;animation-play-state:paused}
+.cover.playing .music-wave i{animation-play-state:running}
+@keyframes musicPulse{0%{transform:scaleY(.22)}45%{transform:scaleY(.95)}100%{transform:scaleY(.5)}}
+.stage-art{position:absolute;right:14px;bottom:12px;width:46px;height:46px;display:grid;place-items:center;background:#0005;border:1px solid #fff3;border-radius:9px;overflow:hidden}
+.cover .stage-art img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:0}
+.ring-wave{display:none;position:absolute;width:180px;height:180px;top:50%;left:50%;transform:translate(-50%,-50%);overflow:visible}
+.ring-wave rect{fill:var(--wave-a);opacity:.85;animation:ringPulse 1.3s ease-in-out infinite alternate;animation-delay:var(--delay);animation-play-state:paused}
+.ring-wave rect:nth-child(3n){fill:var(--wave-b)}
+.cover.playing .ring-wave rect{animation-play-state:running}
+@keyframes ringPulse{to{opacity:.28}}
+html[data-theme=cyber] .music-badge{border-radius:50%;border:3px solid var(--c);box-shadow:0 0 20px #26f2ee55}
+html[data-theme=retro] .music-badge{border-radius:12px;border:3px solid #ab9573;box-shadow:0 3px 10px #0007}
+html[data-theme=aurora] .music-badge{border-radius:18px;border:1px solid #86f6dc55;box-shadow:0 0 35px #78dca333}
+html[data-theme=metal] .music-stage{gap:0}
+html[data-theme=metal] .music-badge{border-radius:50%;border:5px solid #676b6f;width:85px;height:85px;box-shadow:0 0 0 8px #15181b,0 0 35px #ee9a4a20}
+html[data-theme=metal] .music-badge svg{fill:#dfd5c9}
+html[data-theme=metal] .music-wave{display:none}
+html[data-theme=metal] .ring-wave{display:block}
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+.theme-choice{padding:12px;text-align:left;border:2px solid var(--ln);border-radius:14px;background:var(--p2);min-height:88px;color:var(--tx)}
+.theme-choice[aria-pressed=true]{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
+.theme-choice b{display:block;font-size:16px;margin-bottom:8px}
+.theme-colors{display:flex;gap:7px}.theme-colors i{width:24px;height:12px;border-radius:5px;background:var(--swatch)}
+.theme-desc{font-size:12px;color:var(--mu);display:block;margin-top:6px}
+@media(max-width:600px){#theme{width:84px;font-size:14px}.theme-grid{grid-template-columns:1fr}.music-wave{height:50px}.ring-wave{width:150px;height:150px}}
+@media(prefers-reduced-motion:reduce){.music-wave i,.ring-wave rect{animation:none!important;transform:scaleY(.65)}}
+
+
+/* .35 — beş ayrı yerleşim: mevcut kontroller taşınır, çoğaltılmaz. */
+#app.concept-active{display:flex;flex-direction:column;padding:12px;gap:10px;overflow:hidden;isolation:isolate}
+.concept-shell[hidden]{display:none!important}
+.concept-shell{flex:1;min-height:0;display:grid;gap:10px;position:relative}
+.concept-shell>div{min-width:0;min-height:0;position:relative}
+.concept-nav{display:flex;flex-direction:column;padding:16px 10px;background:linear-gradient(155deg,var(--p2),var(--p));border:1px solid var(--ln);border-radius:16px;box-shadow:inset 0 1px 0 #fff2,0 8px 24px #0003}
+.concept-nav h2{font-size:12px;letter-spacing:2px;color:var(--mu);margin:4px 8px 16px}
+.concept-nav .chips{display:flex;flex-direction:column;flex-wrap:nowrap;gap:9px;overflow:auto;min-height:0}
+.concept-nav .chip{flex:none!important;display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:49px;padding:9px 12px!important;border-radius:9px;font-size:15px;font-weight:650;white-space:normal;text-align:left;border:1px solid transparent;background:transparent;color:var(--tx)}
+.concept-nav .chip.on{background:linear-gradient(90deg,var(--a),var(--c));color:var(--ink);box-shadow:0 4px 14px #0003}
+.concept-nav .chip.fav{border-color:color-mix(in srgb,var(--a) 30%,transparent)}
+.nav-icon{width:23px;height:23px;flex-shrink:0;display:grid;place-items:center}.nav-icon svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.concept-play{border:1px solid var(--ln);border-radius:17px;overflow:hidden;background:var(--p);box-shadow:0 10px 25px #0004,inset 0 1px 0 #fff2}
+.concept-play .player{display:grid;grid-template-rows:minmax(0,1fr);height:100%;position:relative;padding:0;margin:0;overflow:hidden;gap:0;min-height:0}
+.concept-play .tv{width:100%;height:100%;max-height:none;aspect-ratio:auto;border:0;border-radius:0;margin:0}
+.concept-play .info{position:absolute;bottom:18px;left:20px;right:20px;z-index:3;pointer-events:none;text-align:center;justify-content:center;gap:10px}
+.concept-play .name{font-size:clamp(17px,2.1vw,26px);font-weight:600;line-height:1.4}
+.concept-play .eyebrow{display:block;font-size:10px;letter-spacing:2px;color:var(--mu);margin-bottom:4px}
+.concept-play .sub{display:block;font-size:12px;margin-top:4px}
+.concept-play #nowArtwork{width:38px;height:38px}
+.concept-play .player.is-tv{grid-template-rows:minmax(0,1fr) auto}
+.concept-play .player.is-tv .info{position:static;padding:8px;pointer-events:auto;text-align:left;background:var(--p);min-height:50px}
+.concept-play .expand{width:34px;height:34px;font-size:18px;border:1px solid #ffffff55;border-radius:8px;top:9px;right:9px}
+.concept-play .live{font-size:9px;letter-spacing:1px;border-radius:4px;padding:4px 7px;background:#0006;border:1px solid #ffffff33;color:var(--tx)}
+.concept-play .music-stage{padding:30px 16px 90px;justify-content:center;gap:0}
+.concept-play .music-badge{width:110px;height:110px;flex-shrink:0}
+.concept-play .music-wave{position:absolute;top:48%;left:8%;width:84%;max-width:none;height:90px;gap:3px;z-index:0}
+.concept-play .music-wave i{max-width:5px;--bar-mult:1.4;height:calc(var(--bar)*var(--bar-mult));box-shadow:0 0 8px var(--wave-a)}
+.concept-play .music-stage:before{top:48%;opacity:.5}
+.concept-play .stage-art{right:12px;bottom:12px;width:38px;height:38px;z-index:4}
+.concept-search .tools{height:100%;gap:6px}
+.concept-search :is(.search,.sq){height:100%;min-height:44px;max-height:52px;border-radius:10px;font-size:15px}
+.concept-search .sq{width:44px;font-size:20px}
+.concept-search .clear{width:32px;height:32px;font-size:17px;border-width:1px;right:6px}
+.concept-search .search{padding-left:12px;padding-right:44px;border-width:1px}
+.concept-library{display:flex;flex-direction:column;background:linear-gradient(135deg,var(--p2),var(--p));border:1px solid var(--ln);border-radius:16px;padding:12px;overflow:hidden;box-shadow:inset 0 1px 0 #fff2,0 8px 20px #0003}
+.concept-library h2{font-size:12px;letter-spacing:2px;margin:2px 2px 9px;color:var(--a);font-weight:700}
+.concept-library .library{display:flex;flex:1;min-height:0;margin:0;padding:0;gap:5px;overflow:hidden}
+.concept-library .status{font-size:11px;min-height:15px}
+.concept-library .list{display:flex;gap:7px;min-height:0;flex:1;overflow:auto;padding-right:3px}
+.concept-library .sec{font-size:11px;font-weight:650;letter-spacing:.7px;margin:2px}
+.concept-library .row{grid-template-columns:42px 1fr auto;min-height:63px;gap:9px;padding:7px;border-width:1px;border-radius:10px;background:#ffffff05;box-shadow:none}
+.concept-library .av{width:42px;height:42px;border-radius:7px;font-size:19px}
+.concept-library .av:not(:has(img)){background:linear-gradient(135deg,var(--p2),var(--bg))!important;color:var(--a);border:1px solid var(--ln)}
+.concept-library .rn{font-size:14px;font-weight:650}
+.concept-library .rs{font-size:11px;font-weight:400}
+.concept-library .rb{gap:3px}.concept-library .rb button{width:31px;height:35px;font-size:16px;border-width:1px;border-radius:6px;background:#0002}
+.concept-transport{display:grid;grid-template-columns:auto minmax(50px,1fr) minmax(110px,.6fr);align-items:center;gap:12px;border:1px solid var(--ln);border-radius:14px;background:linear-gradient(180deg,var(--p2),var(--p));padding:9px 14px;box-shadow:inset 0 1px 0 #fff2,0 8px 25px #0004}
+.concept-transport .controls{gap:6px;justify-content:flex-start}.concept-transport .ctl{border:0;border-radius:50%;background:transparent;color:var(--tx);width:34px;height:34px;font-size:19px}
+.concept-transport .ctl.play{background:var(--a);color:var(--ink);width:44px;height:44px;font-size:21px;box-shadow:0 0 14px #ffffff15}
+.concept-transport .ctl.play.on{background:var(--a);border:0;color:var(--ink)}
+.concept-transport .ctl.stop,.concept-transport .ctl.mu{color:var(--mu)}
+.concept-transport .seekrow{padding:0;gap:5px}.concept-transport .seekrow b{font-size:10px;min-width:34px}
+.concept-transport .vol{background:transparent;border:0;padding:0;min-height:34px;gap:6px;font-size:12px}.concept-transport .vol b{font-size:10px;min-width:24px}
+.concept-transport .vol input{width:100%;min-width:30px}
+/* 1: Cam konsol — dikey menü, geniş ekran ve sağ liste. */
+html[data-theme=glass] .concept-shell{grid-template-columns:150px minmax(0,1.1fr) minmax(230px,.85fr);grid-template-rows:48px minmax(0,1fr) 65px}
+html[data-theme=glass] .concept-nav{grid-column:1;grid-row:1/4;background:linear-gradient(130deg,#263747d9,#15232edd)}
+html[data-theme=glass] .concept-play{grid-column:2;grid-row:1/3;border:1px solid #77909866;box-shadow:0 12px 30px #0007,inset 0 1px 0 #fff3}
+html[data-theme=glass] .concept-search{grid-column:3;grid-row:1}
+html[data-theme=glass] .concept-library{grid-column:3;grid-row:2}
+html[data-theme=glass] .concept-transport{grid-column:2/4;grid-row:3}
+html[data-theme=glass] .concept-play .music-badge{transform:rotate(-9deg);background:linear-gradient(145deg,#cf73d7,#a751c4 55%,#665cbc);box-shadow:0 12px 25px #0006,inset 0 1px 0 #ffc8fc99;border-radius:23px;z-index:2;margin-top:-25px}
+html[data-theme=glass] .concept-play .music-wave{top:45%;height:120px;filter:drop-shadow(0 0 9px #bf64df55)}
+html[data-theme=glass] .concept-play .music-wave i{--bar-mult:1.8}
+html[data-theme=glass] .concept-nav .chip.on{background:linear-gradient(90deg,#586574,#344454);color:#eafaff;border-color:#b8c9d080}
+/* 2: Siber konsol — dar ikon rayı, dikey oynatıcı kartı, çift sütunlu kanal matrisi. */
+html[data-theme=cyber] #app.concept-active{background:linear-gradient(90deg,#01111abb,transparent),repeating-linear-gradient(0deg,#1a788b08 0 1px,transparent 1px 22px)}
+html[data-theme=cyber] .concept-shell{grid-template-columns:64px minmax(220px,.8fr) minmax(0,1.3fr);grid-template-rows:48px minmax(0,1fr) 102px;gap:12px}
+html[data-theme=cyber] .concept-nav{grid-column:1;grid-row:1/4;border:1px solid #277e8e;border-radius:4px;padding:8px 5px;background:#061622;box-shadow:0 0 15px #36e5ee22}
+html[data-theme=cyber] .concept-nav h2{display:none}
+html[data-theme=cyber] .concept-nav .chip{justify-content:center;border-radius:4px;min-height:48px;padding:9px!important;border:1px solid #245166;flex-shrink:0}
+html[data-theme=cyber] .concept-nav .nav-label{display:none}
+html[data-theme=cyber] .concept-nav .chip.on{background:#0c4052;border-color:#58edf1;color:#75fcff;box-shadow:0 0 10px #5af2ff44}
+html[data-theme=cyber] .concept-play{grid-column:2;grid-row:1/3;border-radius:4px;border:1px solid #78f5fa;box-shadow:0 0 25px #2adbec33}
+html[data-theme=cyber] .concept-search{grid-column:3;grid-row:1}
+html[data-theme=cyber] .concept-library{grid-column:3;grid-row:2/4;border-radius:4px;border-color:#2f8a9d;background:#051722}
+html[data-theme=cyber] .concept-library .list{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:9px}
+html[data-theme=cyber] .concept-library .sec,.concept-library .empty{grid-column:1/-1}
+html[data-theme=cyber] .concept-library .row{grid-template-columns:30px 1fr auto;gap:6px;border-radius:4px;min-height:90px;border:1px solid #225567;background:linear-gradient(145deg,#153448,#081b2a)}
+html[data-theme=cyber] .concept-library .av{width:30px;height:30px;font-size:14px}.concept-library .rn{min-width:0}
+html[data-theme=cyber] .concept-library .rb button{width:26px;height:32px}
+html[data-theme=cyber] .concept-transport{grid-column:2;grid-row:3;border-radius:4px;border-color:#3c9fb3;grid-template-columns:1fr 1fr;padding:7px;gap:3px}
+html[data-theme=cyber] .concept-transport .controls{grid-column:1/-1;justify-content:center}
+html[data-theme=cyber] .concept-transport .ctl{width:30px;height:30px;border-radius:5px;font-size:17px;background:#0b2c3c;border:1px solid #366b7c}
+html[data-theme=cyber] .concept-transport .ctl.play{width:39px;height:35px;background:#4ae9ed;color:#092331}
+html[data-theme=cyber] .concept-transport .seekrow{grid-column:1/-1}
+html[data-theme=cyber] .concept-transport .vol{grid-column:1/-1;min-height:16px}
+html[data-theme=cyber] .concept-play .music-badge{width:106px;height:106px;border:3px solid #74f8ee;box-shadow:0 0 0 8px #3accda15,0 0 30px #3affed44}
+html[data-theme=cyber] .concept-play .music-wave{top:57%;height:90px}
+html[data-theme=cyber] .concept-play .music-wave i{--bar-mult:1.2}
+html[data-theme=cyber] .concept-play .info{bottom:17px}
+/* 3: Ahşap radyo mobilyası — üst ayar cetveli, hoparlör/ekran/VU konsolu ve alt ön ayar kartları. */
+html[data-theme=retro] #app.concept-active{padding:10px 14px;background:repeating-linear-gradient(3deg,#180b0455 0 1px,#e7b87811 1px 3px,transparent 3px 8px),linear-gradient(100deg,#9b7049,#69482f 28%,#916740 50%,#523622);border:8px solid #3c261a;box-shadow:inset 0 0 0 1px #deb98a,inset 0 0 30px #0008}
+html[data-theme=retro] .concept-shell{grid-template-columns:1fr;grid-template-rows:44px minmax(170px,.85fr) 56px 44px minmax(80px,1fr);gap:7px}
+html[data-theme=retro] .concept-nav{grid-column:1;grid-row:1;padding:4px 6px;background:linear-gradient(#382a20,#1f1813);border:2px solid #c19e6e;border-radius:8px;flex-direction:row;align-items:center;gap:6px}
+html[data-theme=retro] .concept-nav h2{display:none}.concept-nav .chips{scrollbar-width:none}
+html[data-theme=retro] .concept-nav .chips{flex-direction:row;width:100%;gap:5px;overflow:auto}
+html[data-theme=retro] .concept-nav .chip{justify-content:center;flex:1!important;min-height:32px;padding:4px 8px!important;font-size:12px;white-space:nowrap;border:1px solid #bd9c67;color:#f5deb3;background:linear-gradient(#9a7b52,#654b30);border-radius:5px;gap:6px}
+html[data-theme=retro] .concept-nav .nav-icon{width:18px;height:18px}
+html[data-theme=retro] .concept-nav .chip.on{background:linear-gradient(#ffe9b7,#b48b52);color:#312012}
+html[data-theme=retro] .concept-play{grid-column:1;grid-row:2;border:7px solid #d9bf88;border-radius:13px;outline:2px solid #372a1e;box-shadow:0 5px 10px #0007,inset 0 0 8px #fff9;background:#231e18}
+html[data-theme=retro] .concept-play .tv{border:0;box-shadow:none;border-radius:0;background:#183c38}
+html[data-theme=retro] .concept-transport{grid-column:1;grid-row:3;border:2px solid #c6a77b;border-radius:7px;background:linear-gradient(#7d6142,#443221);padding:4px 18px}
+html[data-theme=retro] .concept-transport .ctl{background:radial-gradient(circle at 35% 25%,#d8cbb0,#6a6050 70%);border:2px solid #bda57c;box-shadow:0 2px 3px #0008;color:#26251f;width:34px;height:34px}
+html[data-theme=retro] .concept-transport .ctl.play{width:43px;height:43px;background:radial-gradient(circle at 35% 25%,#fff1d3,#b0905f);color:#282115;border:3px solid #674d30}
+html[data-theme=retro] .concept-search{grid-column:1;grid-row:4}
+html[data-theme=retro] .concept-library{grid-column:1;grid-row:5;background:#33291dcc;border:2px solid #b39364;padding:7px;border-radius:9px}
+html[data-theme=retro] .concept-library h2{display:none}
+html[data-theme=retro] .concept-library .list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:7px}
+html[data-theme=retro] .concept-library .sec{grid-column:1/-1}
+html[data-theme=retro] .concept-library .row{background:linear-gradient(#bdac8d,#796d58);border:1px solid #d4c4a5;min-height:58px;color:#211c14;border-radius:5px;grid-template-columns:34px 1fr auto;gap:6px}
+html[data-theme=retro] .concept-library .rs{color:#342b20}
+html[data-theme=retro] .concept-library .av{width:34px;height:34px}
+html[data-theme=retro] .concept-library .rb button{color:#4b3214;border-color:#5d4a2e}
+html[data-theme=retro] .concept-play .music-stage{padding:20px 31% 56px;background:radial-gradient(ellipse,#315950,#0a2721);border:5px solid #48362b;box-shadow:inset 0 0 24px #000b}
+.retro-speaker,.retro-meter,.retro-dial,.metal-screws{display:none}
+html[data-theme=retro] .retro-speaker{display:block;position:absolute;left:0;top:0;bottom:0;width:29%;border-right:8px solid #a1855b;background:radial-gradient(circle,#aa937a55 1px,#181b1899 2px,transparent 3px) 0 0/5px 5px,linear-gradient(#5a5040,#242723);box-shadow:inset 0 0 15px #000b}
+html[data-theme=retro] .retro-speaker:after{content:'STEREO FM';position:absolute;bottom:12px;left:0;right:0;color:#b9ae91;font-size:10px;letter-spacing:3px;text-align:center}
+html[data-theme=retro] .retro-meter{display:grid;position:absolute;right:0;top:0;bottom:0;width:29%;border-left:8px solid #a1855b;background:linear-gradient(#564a37,#2b261c);place-items:center;padding:15px}
+.retro-meter svg{width:100%;height:auto;max-height:100%}.retro-meter text{font-family:monospace}
+html[data-theme=retro] .retro-dial{display:block;position:absolute;top:4px;left:31%;right:31%;text-align:center;font:9px monospace;letter-spacing:1px;color:#b3cfab;padding:4px 0;border-bottom:1px solid #7aa68455}
+html[data-theme=retro] .concept-play .music-badge{width:55px;height:55px;border:1px solid #849d77;border-radius:5px;background:transparent;box-shadow:none;margin-top:8px}
+html[data-theme=retro] .concept-play .music-badge svg{fill:#c2d5af}
+html[data-theme=retro] .concept-play .music-wave{width:34%;left:33%;top:44%;height:50px;gap:2px}
+html[data-theme=retro] .concept-play .music-wave i{--bar-mult:.6;max-width:3px;box-shadow:0 0 5px #a2e5b755;background:#a5d7b0}
+html[data-theme=retro] .concept-play .info{left:31%;right:31%;bottom:12px;color:#e1e9c9}
+html[data-theme=retro] .concept-play .name{font-size:15px}
+html[data-theme=retro] .concept-play .eyebrow{font-size:8px;color:#b4c2a0;letter-spacing:1px;margin:0}
+html[data-theme=retro] .concept-play .sub,html[data-theme=retro] .concept-play #nowArtwork{display:none}
+html[data-theme=retro] .concept-play .stage-art{display:none}
+/* 4: Aurora — oynatıcı kartı sol üst, arama/menü sağ üst, altta tam genişlikte kart ızgarası. */
+html[data-theme=aurora] #app.concept-active{background:radial-gradient(ellipse at 5% 80%,#7b427a44,transparent 60%),radial-gradient(ellipse at 80% 5%,#47927b77,transparent 65%),#122b35}
+html[data-theme=aurora] .concept-shell{grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);grid-template-rows:48px minmax(90px,.8fr) minmax(80px,1fr) 62px}
+html[data-theme=aurora] .concept-play{grid-column:1;grid-row:1/3;background:#203e45bb;border-color:#95c2c466;border-radius:20px}
+html[data-theme=aurora] .concept-search{grid-column:2;grid-row:1}
+html[data-theme=aurora] .concept-nav{grid-column:2;grid-row:2;background:transparent;border:0;box-shadow:none;padding:0}
+html[data-theme=aurora] .concept-nav h2{display:none}
+html[data-theme=aurora] .concept-nav .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start}
+html[data-theme=aurora] .concept-nav .chip{min-height:43px;padding:8px!important;background:#37606eaa;border:1px solid #93c6d344;border-radius:11px;justify-content:center;font-size:12px;gap:7px}
+html[data-theme=aurora] .concept-nav .chip.on{background:linear-gradient(130deg,#70dbd5,#387d89);color:#102d35;border-color:#b3ffea88}
+html[data-theme=aurora] .concept-nav .nav-icon{width:19px;height:19px}
+html[data-theme=aurora] .concept-library{grid-column:1/-1;grid-row:3;background:#26465099;border:1px solid #78a1b155;border-radius:17px;padding:9px}
+html[data-theme=aurora] .concept-library h2{display:none}
+html[data-theme=aurora] .concept-library .list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:9px}
+html[data-theme=aurora] .concept-library .sec{grid-column:1/-1}
+html[data-theme=aurora] .concept-library .row{background:linear-gradient(140deg,#5f859099,#2c5262aa);border:1px solid #92bfc555;border-radius:12px;min-height:68px}
+html[data-theme=aurora] .concept-transport{grid-column:1/-1;grid-row:4;background:#244b5ccc;border-color:#75b4bd66;border-radius:18px}
+html[data-theme=aurora] .concept-play .music-stage{padding-bottom:61px;background:radial-gradient(ellipse at top,#36858055,transparent),#183740}
+html[data-theme=aurora] .concept-play .music-badge{width:58px;height:58px;border-radius:50%;background:#275562;box-shadow:0 0 25px #7fcfb766;margin-top:-5px}
+html[data-theme=aurora] .concept-play .music-wave{top:42%;height:64px}
+html[data-theme=aurora] .concept-play .music-wave i{--bar-mult:1.2;max-width:4px;background:linear-gradient(#c0fff2,#5ce0d9)}
+html[data-theme=aurora] .concept-play .info{bottom:9px}
+html[data-theme=aurora] .concept-play .name{font-size:17px}
+html[data-theme=aurora] .concept-play .eyebrow{font-size:8px;margin:0}
+html[data-theme=aurora] .concept-play .sub{display:none}
+/* 5: Endüstriyel — mekanik sol panel, büyük dairesel merkez ve ayrı sağ liste. */
+html[data-theme=metal] #app.concept-active{background:repeating-linear-gradient(0deg,#ffffff04 0 1px,#00000015 1px 3px),linear-gradient(130deg,#393c41,#15181c);border:7px solid #111418;box-shadow:inset 0 0 0 1px #77797b,inset 0 0 25px #0007}
+html[data-theme=metal] .concept-shell{grid-template-columns:146px minmax(0,1fr) minmax(225px,.83fr);grid-template-rows:46px minmax(0,1fr) 64px;gap:12px}
+html[data-theme=metal] .concept-nav{grid-column:1;grid-row:1/4;border:2px solid #656b70;border-radius:5px;background:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 3px),linear-gradient(135deg,#484d52,#22262b);padding:12px 9px}
+html[data-theme=metal] .concept-nav:after{content:'●   ●';color:#909196;letter-spacing:48px;font-size:10px;position:absolute;bottom:7px;left:14px}
+html[data-theme=metal] .concept-nav .chip{border:1px solid #686c70;background:linear-gradient(#565b61,#2b2e33);border-radius:4px;min-height:46px;color:#e0e0df;font-size:14px;box-shadow:inset 0 1px 0 #fff2,0 2px 3px #0008}
+html[data-theme=metal] .concept-nav .chip.on{background:linear-gradient(#f4b774,#bd7d41);color:#242424;border-color:#fac797}
+html[data-theme=metal] .concept-play{grid-column:2;grid-row:1/3;border:2px solid #696d72;border-radius:7px;background:#24292e;box-shadow:inset 0 0 20px #000b,0 5px 10px #0006}
+html[data-theme=metal] .concept-search{grid-column:3;grid-row:1}
+html[data-theme=metal] .concept-library{grid-column:3;grid-row:2;border:2px solid #696d72;border-radius:6px;background:linear-gradient(#3b4047,#22262c)}
+html[data-theme=metal] .concept-library .row{border-radius:4px;border-color:#676b70;background:linear-gradient(#4a5056,#2c3036)}
+html[data-theme=metal] .concept-transport{grid-column:2/4;grid-row:3;border-radius:6px;border:2px solid #777b80;background:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 3px),linear-gradient(#454a51,#242930)}
+html[data-theme=metal] .concept-transport .ctl{border-radius:5px;border:1px solid #92969a;background:linear-gradient(#596069,#2a2f35);box-shadow:0 2px 3px #000b}
+html[data-theme=metal] .concept-transport .ctl.play{border-radius:6px;background:linear-gradient(#f9bd85,#cc894c);border-color:#f3c7a6;box-shadow:inset 0 1px 0 #fff5,0 2px 3px #0009}
+html[data-theme=metal] .concept-play .music-stage{padding-bottom:75px;background:radial-gradient(circle,#3a4148 10%,#1e2329 68%,#11161b)}
+html[data-theme=metal] .concept-play .ring-wave{width:min(80%,280px);height:auto;aspect-ratio:1;top:44%;filter:drop-shadow(0 0 5px #ff9f5344)}
+html[data-theme=metal] .concept-play .music-badge{width:100px;height:100px;margin-top:-20px;border:7px solid #7c858e;box-shadow:0 0 0 10px #15191e,0 0 0 13px #48525e,inset 0 2px 8px #000b;background:radial-gradient(circle at 30% 20%,#727a81,#333940 65%)}
+html[data-theme=metal] .concept-play .music-badge svg{fill:#d3d4d1;filter:drop-shadow(0 1px 0 #fff)}
+html[data-theme=metal] .metal-screws{display:block;position:absolute;inset:8px;pointer-events:none}.metal-screws i{position:absolute;width:8px;height:8px;border-radius:50%;background:linear-gradient(45deg,#c6c8c8,#41464b);border:1px solid #11161a;box-shadow:0 1px 1px #0008}.metal-screws i:after{content:'';position:absolute;left:1px;right:1px;top:3px;height:1px;background:#15191d;transform:rotate(-25deg)}.metal-screws i:nth-child(1){top:0;left:0}.metal-screws i:nth-child(2){top:0;right:0}.metal-screws i:nth-child(3){bottom:0;left:0}.metal-screws i:nth-child(4){bottom:0;right:0}
+/* Görünen kusurları düzelt: menü tam genişlik, başlık çakışmaz, tema başlığı ve Kapat sabit. */
+.concept-nav .chips{align-items:stretch!important;flex:1;flex-shrink:1!important;width:100%}
+.concept-nav .nav-label{min-width:0;overflow-wrap:anywhere;flex:1}
+#themeModal .theme-grid{grid-auto-rows:max-content;align-content:start}
+#app.concept-active .brand{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#themeModal{align-items:center;padding:16px}
+#themeModal .box{display:flex;flex-direction:column;overflow:hidden!important;max-height:calc(100dvh - 32px)!important;margin:0}
+#themeModal .box>h2,#themeModal .box>p,#themeModal .box>.btn{flex-shrink:0}
+#themeModal .theme-grid{overflow:auto;min-height:0;flex:1;margin:10px 0;padding:2px}
+@media(min-width:651px) and (max-width:850px){#app.concept-active .net{display:none}#app.concept-active .date span{display:none}#app.concept-active .date b{font-size:26px}#app.concept-active .brand{font-size:22px}}
+
+/* Tema seçici artık renk kartı değil, yerleşim önizlemesi gösterir. */
+#themeModal .box{width:min(740px,100%);max-height:92dvh;overflow:auto}
+.theme-choice{display:grid;grid-template-columns:1fr;gap:6px;padding:10px;min-height:0}.theme-choice b{margin:0;font-size:14px}
+.theme-mini{height:100px;position:relative;border:1px solid #ffffff33;border-radius:7px;display:grid;gap:4px;padding:8px;background:#132431;grid-template-columns:22% 44% 1fr;grid-template-rows:1fr 13px;overflow:hidden}
+.theme-mini .mini-nav{grid-column:1;grid-row:1/3;background:#34434f;border-radius:3px}
+.theme-mini .mini-nav:after{content:'▰\A▰\A▰';white-space:pre;display:block;text-align:center;color:#bbc9d1;font-size:15px;line-height:20px}
+.theme-mini .mini-screen{grid-column:2;grid-row:1;background:radial-gradient(ellipse,#405274,#152430);border-radius:4px;display:grid;place-items:center;position:relative;font-style:normal}
+.theme-mini .mini-screen:before{content:'▂▅▃▆▂▅▆▃▂';position:absolute;top:36%;font-size:12px;letter-spacing:1px;color:#6cece9}
+.theme-mini .mini-screen em{font-style:normal;width:30px;height:30px;display:grid;place-items:center;background:#a168b7;color:white;border-radius:7px;z-index:1;transform:rotate(-8deg);font-size:20px}
+.theme-mini .mini-list{grid-column:3;grid-row:1/3;border-radius:3px;background:repeating-linear-gradient(#3a4d5c 0 15px,#1e3241 15px 20px)}
+.theme-mini .mini-controls{grid-column:2;grid-row:2;border-radius:3px;background:#506774}
+.theme-mini[data-mini=cyber]{grid-template-columns:9% 34% 1fr;background:#041321;border-color:#2992a1;border-radius:2px}.theme-mini[data-mini=cyber] .mini-nav{background:#092331}.theme-mini[data-mini=cyber] .mini-nav:after{font-size:10px;color:#61f5fa;line-height:16px}.theme-mini[data-mini=cyber] .mini-screen{border:1px solid #59e4ed;background:#083346}.theme-mini[data-mini=cyber] .mini-screen em{border:2px solid #60eeee;border-radius:50%;background:#133442;transform:none}.theme-mini[data-mini=cyber] .mini-list{background:repeating-linear-gradient(#16455a 0 15px,#092330 15px 20px);border:1px solid #2e8093}
+.theme-mini[data-mini=retro]{background:repeating-linear-gradient(0deg,#bc9262 0 1px,#775334 1px 4px);grid-template-columns:1fr;grid-template-rows:12px 1fr 20px;border:3px solid #563b27}
+.theme-mini[data-mini=retro] .mini-nav{grid-column:1;grid-row:1;background:#ccb184}.theme-mini[data-mini=retro] .mini-nav:after{content:'88   92   96   102   FM';font-size:7px;line-height:11px;color:#4b3828}
+.theme-mini[data-mini=retro] .mini-screen{grid-column:1;grid-row:2;border:3px solid #d9c99c;background:linear-gradient(90deg,#393e32 0 28%,#215044 28% 72%,#ccb58b 72%);border-radius:5px}.theme-mini[data-mini=retro] .mini-screen em{width:22px;height:22px;background:transparent;transform:none;border:1px solid #91bd97;font-size:16px}.theme-mini[data-mini=retro] .mini-screen:before{top:38%;color:#a5d7b0;letter-spacing:0}.theme-mini[data-mini=retro] .mini-list{grid-column:1;grid-row:3;background:repeating-linear-gradient(90deg,#ccb88e 0 22%,#725938 22% 25%)}.theme-mini[data-mini=retro] .mini-controls{display:none}
+.theme-mini[data-mini=aurora]{grid-template-columns:40% 1fr;grid-template-rows:1fr 25px;background:linear-gradient(130deg,#496e78,#314c65,#396564)}.theme-mini[data-mini=aurora] .mini-nav{grid-column:2;grid-row:1;background:repeating-linear-gradient(#497580 0 15px,transparent 15px 20px)}.theme-mini[data-mini=aurora] .mini-nav:after{content:''}.theme-mini[data-mini=aurora] .mini-screen{grid-column:1;grid-row:1;background:#234f59}.theme-mini[data-mini=aurora] .mini-screen em{border-radius:50%;background:#3e7981;transform:none}.theme-mini[data-mini=aurora] .mini-list{grid-column:1/3;grid-row:2;background:repeating-linear-gradient(90deg,#638995 0 30%,#2c5062 30% 33%)}.theme-mini[data-mini=aurora] .mini-controls{display:none}
+.theme-mini[data-mini=metal]{background:repeating-linear-gradient(0deg,#41474d 0 1px,#272c31 1px 3px);border:3px solid #60676d;border-radius:2px}.theme-mini[data-mini=metal] .mini-nav{background:repeating-linear-gradient(#717578 0 15px,#343b40 15px 20px)}.theme-mini[data-mini=metal] .mini-nav:after{color:#efa960}.theme-mini[data-mini=metal] .mini-screen{background:#252e38;border:1px solid #727a82}.theme-mini[data-mini=metal] .mini-screen:before{content:'';width:53px;height:53px;top:auto;border:4px dotted #f3a765;border-radius:50%}.theme-mini[data-mini=metal] .mini-screen em{border:3px solid #76828c;background:#4f5b64;border-radius:50%;transform:none}.theme-mini[data-mini=metal] .mini-list{background:repeating-linear-gradient(#535e68 0 15px,#252d35 15px 20px)}.theme-mini[data-mini=metal] .mini-controls{background:#d58d4c}
+@media(max-width:850px) and (min-width:651px){
+ html[data-theme=glass] .concept-shell,html[data-theme=metal] .concept-shell{grid-template-columns:108px minmax(0,1fr) minmax(190px,.9fr);gap:8px}
+ .concept-nav{padding:10px 6px}.concept-nav .chip{font-size:12px;gap:6px;min-height:43px;padding:7px!important}.concept-nav .nav-icon{width:20px;height:20px}
+ .concept-library{padding:8px}.concept-library .rn{font-size:12px}.concept-library .row{grid-template-columns:32px 1fr auto;gap:5px;padding:6px}.concept-library .av{width:32px;height:32px}.concept-library .rb button{width:26px}
+ .concept-transport{gap:7px;padding:6px;grid-template-columns:auto minmax(30px,1fr) minmax(80px,.6fr)}.concept-transport .ctl{width:29px;height:32px}.concept-transport .ctl.play{width:38px;height:38px}
+ html[data-theme=cyber] .concept-shell{grid-template-columns:52px minmax(190px,.8fr) minmax(0,1.2fr);gap:8px}
+ html[data-theme=retro] .concept-library .list{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html[data-theme=aurora] .concept-shell{grid-template-columns:minmax(210px,.8fr) minmax(0,1.2fr)}
+}
+@media(max-width:650px){
+ #app.concept-active{overflow:auto;padding:8px;min-height:100dvh;height:auto}
+ .concept-shell{flex:none;display:grid!important;grid-template-columns:1fr!important;grid-template-rows:auto!important;grid-auto-rows:auto;gap:8px!important}
+ .concept-shell>div{grid-column:1!important;grid-row:auto!important}
+ .concept-nav{order:1;padding:6px!important;border-radius:9px!important;flex-direction:row!important}
+ .concept-nav h2{display:none}.concept-nav .chips{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;overflow:visible;gap:5px!important;width:100%}
+ .concept-nav .chip{flex:1 0 28%!important;min-height:39px!important;justify-content:center!important;font-size:11px!important;gap:5px!important;padding:4px!important}.concept-nav .nav-label{display:block!important}.concept-nav .nav-icon{width:16px;height:16px}
+ .concept-play{order:2;height:280px}.concept-play .music-badge{width:95px;height:95px}
+ .concept-search{order:4;height:47px}.concept-library{order:5;height:340px}.concept-transport{order:3;min-height:83px;grid-template-columns:auto 1fr!important}
+ .concept-transport .controls{justify-content:center!important;grid-column:1!important}.concept-transport .seekrow{grid-column:1/-1!important;grid-row:2!important}.concept-transport .vol{grid-column:2!important;grid-row:1!important}
+ .concept-library .list{grid-template-columns:1fr!important}.concept-library .row{min-height:66px}
+ html[data-theme=retro] #app.concept-active,html[data-theme=metal] #app.concept-active{border-width:4px}
+ html[data-theme=retro] .concept-play{height:210px}.retro-meter{padding:4px!important}.retro-dial{font-size:7px!important}.concept-play .info{left:10px;right:10px}
+ html[data-theme=retro] .concept-play .name{font-size:11px}html[data-theme=retro] .concept-play .eyebrow{font-size:6px;letter-spacing:0}
+ #themeModal .theme-grid{grid-template-columns:1fr 1fr;gap:7px}.theme-mini{height:82px;padding:5px;gap:3px}.theme-choice b{font-size:11px}.theme-desc{font-size:10px}
+}
+
 </style>
 </head>
 <body>
@@ -273,7 +564,7 @@ html[data-theme=light] .clear{background:#e7f4ff;color:#805100;border-color:#087
    <button type="button" class="ico" id="svBtn" title="Ekran koruyucu ayarları">🖼</button>
    <button type="button" class="ico" id="shareQrBtn" title="Program adresi karekodu">▦</button>
    <button type="button" class="ico" id="diagBtn" title="Tanı raporu">🩺</button>
-   <button type="button" class="ico" id="theme" title="Tema">🌗</button>
+   <button type="button" class="ico" id="theme" title="Tema seçenekleri" aria-haspopup="dialog">🎨 Tema</button>
    <button type="button" class="ico" id="fsBtn" title="Tam ekran">⛶</button>
   </div>
  </header>
@@ -307,9 +598,12 @@ html[data-theme=light] .clear{background:#e7f4ff;color:#805100;border-color:#087
    <button type="button" class="ctl mu" id="mute" aria-label="Sessiz">🔇</button>
   </div>
   <div class="info">
+   <img id="nowArtwork" hidden alt="Çalan yayının kapak veya logosu" referrerpolicy="no-referrer" decoding="async">
+   <div class="now-text">
    <div class="eyebrow" id="eyebrow">KANAL SEÇİN</div>
    <div class="name" id="name">Bir kanal seçin</div>
    <div class="sub" id="sub">Aratıp ⭐ ile favorilere ekleyin</div>
+   </div>
   </div>
   <div class="seekrow"><b id="tCur">0:00</b><input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Parçada konum"><b id="tLeft">-0:00</b></div>
   <div class="vol"><span>🔊</span><input id="volume" type="range" min="0" max="100" value="85"><b id="voltxt">85%</b></div>
@@ -332,6 +626,7 @@ html[data-theme=light] .clear{background:#e7f4ff;color:#805100;border-color:#087
 <div class="modal" id="shareQrModal"><div class="box"><h2>▦ Programı telefonda aç</h2><p class="note">Telefon kamerasıyla karekodu okutun.</p><div style="text-align:center"><svg id="shareQrImage" role="img" aria-label="Program adresi karekodu" style="width:280px;max-width:100%;height:auto;background:white" width="32.8mm" height="32.8mm" version="1.1" viewBox="0 0 32.8 32.8" xmlns="http://www.w3.org/2000/svg"><path d="M3.2,3.2H4V4H3.2zM4,3.2H4.8V4H4zM4.8,3.2H5.6V4H4.8zM5.6,3.2H6.4V4H5.6zM6.4,3.2H7.2V4H6.4zM7.2,3.2H8V4H7.2zM8,3.2H8.8V4H8zM10.4,3.2H11.2V4H10.4zM12,3.2H12.8V4H12zM16,3.2H16.8V4H16zM18.4,3.2H19.2V4H18.4zM19.2,3.2H20V4H19.2zM21.6,3.2H22.4V4H21.6zM24,3.2H24.8V4H24zM24.8,3.2H25.6V4H24.8zM25.6,3.2H26.4V4H25.6zM26.4,3.2H27.2V4H26.4zM27.2,3.2H28V4H27.2zM28,3.2H28.8V4H28zM28.8,3.2H29.6V4H28.8zM3.2,4H4V4.8H3.2zM8,4H8.8V4.8H8zM10.4,4H11.2V4.8H10.4zM12,4H12.8V4.8H12zM12.8,4H13.6V4.8H12.8zM15.2,4H16V4.8H15.2zM16.8,4H17.6V4.8H16.8zM17.6,4H18.4V4.8H17.6zM19.2,4H20V4.8H19.2zM20,4H20.8V4.8H20zM20.8,4H21.6V4.8H20.8zM22.4,4H23.2V4.8H22.4zM24,4H24.8V4.8H24zM28.8,4H29.6V4.8H28.8zM3.2,4.8H4V5.6H3.2zM4.8,4.8H5.6V5.6H4.8zM5.6,4.8H6.4V5.6H5.6zM6.4,4.8H7.2V5.6H6.4zM8,4.8H8.8V5.6H8zM9.6,4.8H10.4V5.6H9.6zM10.4,4.8H11.2V5.6H10.4zM11.2,4.8H12V5.6H11.2zM12,4.8H12.8V5.6H12zM14.4,4.8H15.2V5.6H14.4zM15.2,4.8H16V5.6H15.2zM16,4.8H16.8V5.6H16zM19.2,4.8H20V5.6H19.2zM20,4.8H20.8V5.6H20zM20.8,4.8H21.6V5.6H20.8zM24,4.8H24.8V5.6H24zM25.6,4.8H26.4V5.6H25.6zM26.4,4.8H27.2V5.6H26.4zM27.2,4.8H28V5.6H27.2zM28.8,4.8H29.6V5.6H28.8zM3.2,5.6H4V6.4H3.2zM4.8,5.6H5.6V6.4H4.8zM5.6,5.6H6.4V6.4H5.6zM6.4,5.6H7.2V6.4H6.4zM8,5.6H8.8V6.4H8zM9.6,5.6H10.4V6.4H9.6zM10.4,5.6H11.2V6.4H10.4zM12,5.6H12.8V6.4H12zM15.2,5.6H16V6.4H15.2zM16.8,5.6H17.6V6.4H16.8zM17.6,5.6H18.4V6.4H17.6zM18.4,5.6H19.2V6.4H18.4zM19.2,5.6H20V6.4H19.2zM20.8,5.6H21.6V6.4H20.8zM21.6,5.6H22.4V6.4H21.6zM22.4,5.6H23.2V6.4H22.4zM24,5.6H24.8V6.4H24zM25.6,5.6H26.4V6.4H25.6zM26.4,5.6H27.2V6.4H26.4zM27.2,5.6H28V6.4H27.2zM28.8,5.6H29.6V6.4H28.8zM3.2,6.4H4V7.2H3.2zM4.8,6.4H5.6V7.2H4.8zM5.6,6.4H6.4V7.2H5.6zM6.4,6.4H7.2V7.2H6.4zM8,6.4H8.8V7.2H8zM9.6,6.4H10.4V7.2H9.6zM10.4,6.4H11.2V7.2H10.4zM12,6.4H12.8V7.2H12zM12.8,6.4H13.6V7.2H12.8zM13.6,6.4H14.4V7.2H13.6zM14.4,6.4H15.2V7.2H14.4zM15.2,6.4H16V7.2H15.2zM16,6.4H16.8V7.2H16zM17.6,6.4H18.4V7.2H17.6zM18.4,6.4H19.2V7.2H18.4zM19.2,6.4H20V7.2H19.2zM21.6,6.4H22.4V7.2H21.6zM24,6.4H24.8V7.2H24zM25.6,6.4H26.4V7.2H25.6zM26.4,6.4H27.2V7.2H26.4zM27.2,6.4H28V7.2H27.2zM28.8,6.4H29.6V7.2H28.8zM3.2,7.2H4V8H3.2zM8,7.2H8.8V8H8zM9.6,7.2H10.4V8H9.6zM11.2,7.2H12V8H11.2zM12.8,7.2H13.6V8H12.8zM16.8,7.2H17.6V8H16.8zM17.6,7.2H18.4V8H17.6zM19.2,7.2H20V8H19.2zM20,7.2H20.8V8H20zM20.8,7.2H21.6V8H20.8zM24,7.2H24.8V8H24zM28.8,7.2H29.6V8H28.8zM3.2,8H4V8.8H3.2zM4,8H4.8V8.8H4zM4.8,8H5.6V8.8H4.8zM5.6,8H6.4V8.8H5.6zM6.4,8H7.2V8.8H6.4zM7.2,8H8V8.8H7.2zM8,8H8.8V8.8H8zM9.6,8H10.4V8.8H9.6zM11.2,8H12V8.8H11.2zM12.8,8H13.6V8.8H12.8zM14.4,8H15.2V8.8H14.4zM16,8H16.8V8.8H16zM17.6,8H18.4V8.8H17.6zM19.2,8H20V8.8H19.2zM20.8,8H21.6V8.8H20.8zM22.4,8H23.2V8.8H22.4zM24,8H24.8V8.8H24zM24.8,8H25.6V8.8H24.8zM25.6,8H26.4V8.8H25.6zM26.4,8H27.2V8.8H26.4zM27.2,8H28V8.8H27.2zM28,8H28.8V8.8H28zM28.8,8H29.6V8.8H28.8zM9.6,8.8H10.4V9.6H9.6zM10.4,8.8H11.2V9.6H10.4zM16,8.8H16.8V9.6H16zM20,8.8H20.8V9.6H20zM20.8,8.8H21.6V9.6H20.8zM3.2,9.6H4V10.4H3.2zM4.8,9.6H5.6V10.4H4.8zM5.6,9.6H6.4V10.4H5.6zM6.4,9.6H7.2V10.4H6.4zM7.2,9.6H8V10.4H7.2zM8,9.6H8.8V10.4H8zM10.4,9.6H11.2V10.4H10.4zM11.2,9.6H12V10.4H11.2zM12,9.6H12.8V10.4H12zM12.8,9.6H13.6V10.4H12.8zM13.6,9.6H14.4V10.4H13.6zM14.4,9.6H15.2V10.4H14.4zM16,9.6H16.8V10.4H16zM16.8,9.6H17.6V10.4H16.8zM20.8,9.6H21.6V10.4H20.8zM22.4,9.6H23.2V10.4H22.4zM24,9.6H24.8V10.4H24zM24.8,9.6H25.6V10.4H24.8zM25.6,9.6H26.4V10.4H25.6zM26.4,9.6H27.2V10.4H26.4zM27.2,9.6H28V10.4H27.2zM4,10.4H4.8V11.2H4zM4.8,10.4H5.6V11.2H4.8zM6.4,10.4H7.2V11.2H6.4zM7.2,10.4H8V11.2H7.2zM10.4,10.4H11.2V11.2H10.4zM11.2,10.4H12V11.2H11.2zM13.6,10.4H14.4V11.2H13.6zM14.4,10.4H15.2V11.2H14.4zM16,10.4H16.8V11.2H16zM16.8,10.4H17.6V11.2H16.8zM18.4,10.4H19.2V11.2H18.4zM20,10.4H20.8V11.2H20zM21.6,10.4H22.4V11.2H21.6zM24,10.4H24.8V11.2H24zM24.8,10.4H25.6V11.2H24.8zM26.4,10.4H27.2V11.2H26.4zM27.2,10.4H28V11.2H27.2zM28.8,10.4H29.6V11.2H28.8zM3.2,11.2H4V12H3.2zM5.6,11.2H6.4V12H5.6zM8,11.2H8.8V12H8zM9.6,11.2H10.4V12H9.6zM10.4,11.2H11.2V12H10.4zM13.6,11.2H14.4V12H13.6zM14.4,11.2H15.2V12H14.4zM15.2,11.2H16V12H15.2zM16,11.2H16.8V12H16zM19.2,11.2H20V12H19.2zM20,11.2H20.8V12H20zM20.8,11.2H21.6V12H20.8zM23.2,11.2H24V12H23.2zM24,11.2H24.8V12H24zM25.6,11.2H26.4V12H25.6zM27.2,11.2H28V12H27.2zM28,11.2H28.8V12H28zM3.2,12H4V12.8H3.2zM4,12H4.8V12.8H4zM5.6,12H6.4V12.8H5.6zM6.4,12H7.2V12.8H6.4zM11.2,12H12V12.8H11.2zM13.6,12H14.4V12.8H13.6zM15.2,12H16V12.8H15.2zM18.4,12H19.2V12.8H18.4zM20,12H20.8V12.8H20zM20.8,12H21.6V12.8H20.8zM22.4,12H23.2V12.8H22.4zM24,12H24.8V12.8H24zM25.6,12H26.4V12.8H25.6zM26.4,12H27.2V12.8H26.4zM27.2,12H28V12.8H27.2zM28.8,12H29.6V12.8H28.8zM6.4,12.8H7.2V13.6H6.4zM7.2,12.8H8V13.6H7.2zM8,12.8H8.8V13.6H8zM10.4,12.8H11.2V13.6H10.4zM12,12.8H12.8V13.6H12zM14.4,12.8H15.2V13.6H14.4zM16,12.8H16.8V13.6H16zM16.8,12.8H17.6V13.6H16.8zM21.6,12.8H22.4V13.6H21.6zM22.4,12.8H23.2V13.6H22.4zM23.2,12.8H24V13.6H23.2zM24.8,12.8H25.6V13.6H24.8zM25.6,12.8H26.4V13.6H25.6zM26.4,12.8H27.2V13.6H26.4zM28,12.8H28.8V13.6H28zM28.8,12.8H29.6V13.6H28.8zM3.2,13.6H4V14.4H3.2zM4.8,13.6H5.6V14.4H4.8zM8.8,13.6H9.6V14.4H8.8zM11.2,13.6H12V14.4H11.2zM12,13.6H12.8V14.4H12zM12.8,13.6H13.6V14.4H12.8zM13.6,13.6H14.4V14.4H13.6zM15.2,13.6H16V14.4H15.2zM17.6,13.6H18.4V14.4H17.6zM18.4,13.6H19.2V14.4H18.4zM19.2,13.6H20V14.4H19.2zM20,13.6H20.8V14.4H20zM21.6,13.6H22.4V14.4H21.6zM24,13.6H24.8V14.4H24zM28,13.6H28.8V14.4H28zM28.8,13.6H29.6V14.4H28.8zM3.2,14.4H4V15.2H3.2zM4.8,14.4H5.6V15.2H4.8zM8,14.4H8.8V15.2H8zM9.6,14.4H10.4V15.2H9.6zM15.2,14.4H16V15.2H15.2zM16,14.4H16.8V15.2H16zM19.2,14.4H20V15.2H19.2zM20,14.4H20.8V15.2H20zM20.8,14.4H21.6V15.2H20.8zM22.4,14.4H23.2V15.2H22.4zM23.2,14.4H24V15.2H23.2zM24,14.4H24.8V15.2H24zM26.4,14.4H27.2V15.2H26.4zM27.2,14.4H28V15.2H27.2zM28,14.4H28.8V15.2H28zM4.8,15.2H5.6V16H4.8zM6.4,15.2H7.2V16H6.4zM8.8,15.2H9.6V16H8.8zM9.6,15.2H10.4V16H9.6zM11.2,15.2H12V16H11.2zM12.8,15.2H13.6V16H12.8zM15.2,15.2H16V16H15.2zM20,15.2H20.8V16H20zM20.8,15.2H21.6V16H20.8zM23.2,15.2H24V16H23.2zM24,15.2H24.8V16H24zM25.6,15.2H26.4V16H25.6zM26.4,15.2H27.2V16H26.4zM27.2,15.2H28V16H27.2zM4,16H4.8V16.8H4zM4.8,16H5.6V16.8H4.8zM6.4,16H7.2V16.8H6.4zM7.2,16H8V16.8H7.2zM8,16H8.8V16.8H8zM8.8,16H9.6V16.8H8.8zM9.6,16H10.4V16.8H9.6zM11.2,16H12V16.8H11.2zM13.6,16H14.4V16.8H13.6zM15.2,16H16V16.8H15.2zM16.8,16H17.6V16.8H16.8zM18.4,16H19.2V16.8H18.4zM19.2,16H20V16.8H19.2zM20.8,16H21.6V16.8H20.8zM21.6,16H22.4V16.8H21.6zM22.4,16H23.2V16.8H22.4zM23.2,16H24V16.8H23.2zM24.8,16H25.6V16.8H24.8zM25.6,16H26.4V16.8H25.6zM28.8,16H29.6V16.8H28.8zM4,16.8H4.8V17.6H4zM6.4,16.8H7.2V17.6H6.4zM7.2,16.8H8V17.6H7.2zM8.8,16.8H9.6V17.6H8.8zM9.6,16.8H10.4V17.6H9.6zM10.4,16.8H11.2V17.6H10.4zM12,16.8H12.8V17.6H12zM13.6,16.8H14.4V17.6H13.6zM14.4,16.8H15.2V17.6H14.4zM16,16.8H16.8V17.6H16zM17.6,16.8H18.4V17.6H17.6zM18.4,16.8H19.2V17.6H18.4zM19.2,16.8H20V17.6H19.2zM20.8,16.8H21.6V17.6H20.8zM21.6,16.8H22.4V17.6H21.6zM24,16.8H24.8V17.6H24zM24.8,16.8H25.6V17.6H24.8zM26.4,16.8H27.2V17.6H26.4zM27.2,16.8H28V17.6H27.2zM28.8,16.8H29.6V17.6H28.8zM3.2,17.6H4V18.4H3.2zM4.8,17.6H5.6V18.4H4.8zM5.6,17.6H6.4V18.4H5.6zM7.2,17.6H8V18.4H7.2zM8,17.6H8.8V18.4H8zM12,17.6H12.8V18.4H12zM12.8,17.6H13.6V18.4H12.8zM14.4,17.6H15.2V18.4H14.4zM15.2,17.6H16V18.4H15.2zM16,17.6H16.8V18.4H16zM16.8,17.6H17.6V18.4H16.8zM19.2,17.6H20V18.4H19.2zM20,17.6H20.8V18.4H20zM20.8,17.6H21.6V18.4H20.8zM22.4,17.6H23.2V18.4H22.4zM24.8,17.6H25.6V18.4H24.8zM25.6,17.6H26.4V18.4H25.6zM27.2,17.6H28V18.4H27.2zM4.8,18.4H5.6V19.2H4.8zM5.6,18.4H6.4V19.2H5.6zM6.4,18.4H7.2V19.2H6.4zM7.2,18.4H8V19.2H7.2zM9.6,18.4H10.4V19.2H9.6zM11.2,18.4H12V19.2H11.2zM12,18.4H12.8V19.2H12zM12.8,18.4H13.6V19.2H12.8zM13.6,18.4H14.4V19.2H13.6zM16,18.4H16.8V19.2H16zM17.6,18.4H18.4V19.2H17.6zM18.4,18.4H19.2V19.2H18.4zM19.2,18.4H20V19.2H19.2zM20,18.4H20.8V19.2H20zM20.8,18.4H21.6V19.2H20.8zM23.2,18.4H24V19.2H23.2zM24,18.4H24.8V19.2H24zM24.8,18.4H25.6V19.2H24.8zM25.6,18.4H26.4V19.2H25.6zM26.4,18.4H27.2V19.2H26.4zM27.2,18.4H28V19.2H27.2zM28.8,18.4H29.6V19.2H28.8zM3.2,19.2H4V20H3.2zM4.8,19.2H5.6V20H4.8zM8,19.2H8.8V20H8zM8.8,19.2H9.6V20H8.8zM9.6,19.2H10.4V20H9.6zM12,19.2H12.8V20H12zM15.2,19.2H16V20H15.2zM16.8,19.2H17.6V20H16.8zM18.4,19.2H19.2V20H18.4zM19.2,19.2H20V20H19.2zM20.8,19.2H21.6V20H20.8zM21.6,19.2H22.4V20H21.6zM22.4,19.2H23.2V20H22.4zM23.2,19.2H24V20H23.2zM24.8,19.2H25.6V20H24.8zM25.6,19.2H26.4V20H25.6zM26.4,19.2H27.2V20H26.4zM3.2,20H4V20.8H3.2zM9.6,20H10.4V20.8H9.6zM11.2,20H12V20.8H11.2zM15.2,20H16V20.8H15.2zM16,20H16.8V20.8H16zM17.6,20H18.4V20.8H17.6zM18.4,20H19.2V20.8H18.4zM19.2,20H20V20.8H19.2zM20,20H20.8V20.8H20zM21.6,20H22.4V20.8H21.6zM24,20H24.8V20.8H24zM24.8,20H25.6V20.8H24.8zM26.4,20H27.2V20.8H26.4zM28.8,20H29.6V20.8H28.8zM3.2,20.8H4V21.6H3.2zM4.8,20.8H5.6V21.6H4.8zM8,20.8H8.8V21.6H8zM8.8,20.8H9.6V21.6H8.8zM9.6,20.8H10.4V21.6H9.6zM10.4,20.8H11.2V21.6H10.4zM11.2,20.8H12V21.6H11.2zM14.4,20.8H15.2V21.6H14.4zM19.2,20.8H20V21.6H19.2zM22.4,20.8H23.2V21.6H22.4zM24,20.8H24.8V21.6H24zM25.6,20.8H26.4V21.6H25.6zM26.4,20.8H27.2V21.6H26.4zM28,20.8H28.8V21.6H28zM3.2,21.6H4V22.4H3.2zM4.8,21.6H5.6V22.4H4.8zM5.6,21.6H6.4V22.4H5.6zM6.4,21.6H7.2V22.4H6.4zM7.2,21.6H8V22.4H7.2zM8.8,21.6H9.6V22.4H8.8zM12,21.6H12.8V22.4H12zM13.6,21.6H14.4V22.4H13.6zM14.4,21.6H15.2V22.4H14.4zM16,21.6H16.8V22.4H16zM17.6,21.6H18.4V22.4H17.6zM18.4,21.6H19.2V22.4H18.4zM20,21.6H20.8V22.4H20zM27.2,21.6H28V22.4H27.2zM28,21.6H28.8V22.4H28zM3.2,22.4H4V23.2H3.2zM5.6,22.4H6.4V23.2H5.6zM7.2,22.4H8V23.2H7.2zM8,22.4H8.8V23.2H8zM8.8,22.4H9.6V23.2H8.8zM9.6,22.4H10.4V23.2H9.6zM11.2,22.4H12V23.2H11.2zM12,22.4H12.8V23.2H12zM12.8,22.4H13.6V23.2H12.8zM16.8,22.4H17.6V23.2H16.8zM20.8,22.4H21.6V23.2H20.8zM21.6,22.4H22.4V23.2H21.6zM22.4,22.4H23.2V23.2H22.4zM23.2,22.4H24V23.2H23.2zM24,22.4H24.8V23.2H24zM24.8,22.4H25.6V23.2H24.8zM25.6,22.4H26.4V23.2H25.6zM28.8,22.4H29.6V23.2H28.8zM9.6,23.2H10.4V24H9.6zM12,23.2H12.8V24H12zM13.6,23.2H14.4V24H13.6zM16,23.2H16.8V24H16zM16.8,23.2H17.6V24H16.8zM17.6,23.2H18.4V24H17.6zM18.4,23.2H19.2V24H18.4zM19.2,23.2H20V24H19.2zM20,23.2H20.8V24H20zM22.4,23.2H23.2V24H22.4zM25.6,23.2H26.4V24H25.6zM27.2,23.2H28V24H27.2zM28.8,23.2H29.6V24H28.8zM3.2,24H4V24.8H3.2zM4,24H4.8V24.8H4zM4.8,24H5.6V24.8H4.8zM5.6,24H6.4V24.8H5.6zM6.4,24H7.2V24.8H6.4zM7.2,24H8V24.8H7.2zM8,24H8.8V24.8H8zM10.4,24H11.2V24.8H10.4zM12,24H12.8V24.8H12zM14.4,24H15.2V24.8H14.4zM15.2,24H16V24.8H15.2zM20,24H20.8V24.8H20zM20.8,24H21.6V24.8H20.8zM21.6,24H22.4V24.8H21.6zM22.4,24H23.2V24.8H22.4zM24,24H24.8V24.8H24zM25.6,24H26.4V24.8H25.6zM27.2,24H28V24.8H27.2zM28,24H28.8V24.8H28zM3.2,24.8H4V25.6H3.2zM8,24.8H8.8V25.6H8zM9.6,24.8H10.4V25.6H9.6zM13.6,24.8H14.4V25.6H13.6zM16,24.8H16.8V25.6H16zM18.4,24.8H19.2V25.6H18.4zM19.2,24.8H20V25.6H19.2zM20,24.8H20.8V25.6H20zM21.6,24.8H22.4V25.6H21.6zM22.4,24.8H23.2V25.6H22.4zM25.6,24.8H26.4V25.6H25.6zM26.4,24.8H27.2V25.6H26.4zM27.2,24.8H28V25.6H27.2zM28,24.8H28.8V25.6H28zM3.2,25.6H4V26.4H3.2zM4.8,25.6H5.6V26.4H4.8zM5.6,25.6H6.4V26.4H5.6zM6.4,25.6H7.2V26.4H6.4zM8,25.6H8.8V26.4H8zM9.6,25.6H10.4V26.4H9.6zM11.2,25.6H12V26.4H11.2zM12,25.6H12.8V26.4H12zM12.8,25.6H13.6V26.4H12.8zM13.6,25.6H14.4V26.4H13.6zM14.4,25.6H15.2V26.4H14.4zM16.8,25.6H17.6V26.4H16.8zM17.6,25.6H18.4V26.4H17.6zM18.4,25.6H19.2V26.4H18.4zM19.2,25.6H20V26.4H19.2zM20.8,25.6H21.6V26.4H20.8zM22.4,25.6H23.2V26.4H22.4zM23.2,25.6H24V26.4H23.2zM24,25.6H24.8V26.4H24zM24.8,25.6H25.6V26.4H24.8zM25.6,25.6H26.4V26.4H25.6zM26.4,25.6H27.2V26.4H26.4zM28,25.6H28.8V26.4H28zM3.2,26.4H4V27.2H3.2zM4.8,26.4H5.6V27.2H4.8zM5.6,26.4H6.4V27.2H5.6zM6.4,26.4H7.2V27.2H6.4zM8,26.4H8.8V27.2H8zM9.6,26.4H10.4V27.2H9.6zM10.4,26.4H11.2V27.2H10.4zM12,26.4H12.8V27.2H12zM12.8,26.4H13.6V27.2H12.8zM13.6,26.4H14.4V27.2H13.6zM14.4,26.4H15.2V27.2H14.4zM15.2,26.4H16V27.2H15.2zM16.8,26.4H17.6V27.2H16.8zM17.6,26.4H18.4V27.2H17.6zM18.4,26.4H19.2V27.2H18.4zM19.2,26.4H20V27.2H19.2zM21.6,26.4H22.4V27.2H21.6zM22.4,26.4H23.2V27.2H22.4zM23.2,26.4H24V27.2H23.2zM25.6,26.4H26.4V27.2H25.6zM26.4,26.4H27.2V27.2H26.4zM28,26.4H28.8V27.2H28zM28.8,26.4H29.6V27.2H28.8zM3.2,27.2H4V28H3.2zM4.8,27.2H5.6V28H4.8zM5.6,27.2H6.4V28H5.6zM6.4,27.2H7.2V28H6.4zM8,27.2H8.8V28H8zM9.6,27.2H10.4V28H9.6zM10.4,27.2H11.2V28H10.4zM11.2,27.2H12V28H11.2zM13.6,27.2H14.4V28H13.6zM15.2,27.2H16V28H15.2zM16,27.2H16.8V28H16zM16.8,27.2H17.6V28H16.8zM19.2,27.2H20V28H19.2zM20,27.2H20.8V28H20zM22.4,27.2H23.2V28H22.4zM24,27.2H24.8V28H24zM24.8,27.2H25.6V28H24.8zM26.4,27.2H27.2V28H26.4zM3.2,28H4V28.8H3.2zM8,28H8.8V28.8H8zM12,28H12.8V28.8H12zM12.8,28H13.6V28.8H12.8zM13.6,28H14.4V28.8H13.6zM14.4,28H15.2V28.8H14.4zM16,28H16.8V28.8H16zM18.4,28H19.2V28.8H18.4zM19.2,28H20V28.8H19.2zM20,28H20.8V28.8H20zM20.8,28H21.6V28.8H20.8zM23.2,28H24V28.8H23.2zM25.6,28H26.4V28.8H25.6zM26.4,28H27.2V28.8H26.4zM27.2,28H28V28.8H27.2zM3.2,28.8H4V29.6H3.2zM4,28.8H4.8V29.6H4zM4.8,28.8H5.6V29.6H4.8zM5.6,28.8H6.4V29.6H5.6zM6.4,28.8H7.2V29.6H6.4zM7.2,28.8H8V29.6H7.2zM8,28.8H8.8V29.6H8zM9.6,28.8H10.4V29.6H9.6zM12.8,28.8H13.6V29.6H12.8zM13.6,28.8H14.4V29.6H13.6zM14.4,28.8H15.2V29.6H14.4zM16.8,28.8H17.6V29.6H16.8zM17.6,28.8H18.4V29.6H17.6zM18.4,28.8H19.2V29.6H18.4zM20.8,28.8H21.6V29.6H20.8zM21.6,28.8H22.4V29.6H21.6zM22.4,28.8H23.2V29.6H22.4zM23.2,28.8H24V29.6H23.2zM24.8,28.8H25.6V29.6H24.8zM28,28.8H28.8V29.6H28z" id="qr-path" fill="#000000" fill-opacity="1" fill-rule="nonzero" stroke="none"/></svg></div><p style="overflow-wrap:anywhere"><a href="https://halilmerinos-sudo.github.io/g-ncelleme-dosyas-fm/" target="_blank" rel="noopener noreferrer" style="color:var(--c)">https://halilmerinos-sudo.github.io/g-ncelleme-dosyas-fm/</a></p><button type="button" class="btn gray" id="shareQrClose">Kapat</button></div></div>
 <div class="modal" id="updateResultModal" style="z-index:60;align-items:center"><div class="box" role="dialog" aria-modal="true" aria-labelledby="updateResultTitle" style="max-width:420px"><h2 id="updateResultTitle">🔍 Güncelleme kontrolü</h2><div class="note" id="updateResultText" style="white-space:pre-line;font-size:17px"></div><button type="button" class="btn" id="updateResultInstall" hidden>⬇ Yeni sürümü yükle</button><button type="button" class="btn gray" id="updateResultClose">Kapat</button></div></div>
 <div class="modal" id="dailyModal" style="z-index:210;align-items:center"><div class="box wide" role="dialog" aria-modal="true" aria-labelledby="dailyTitle" style="max-height:96vh;overflow-y:auto"><h2 id="dailyTitle">Günün Ayeti ve Hadisi</h2><div class="sh2">AYET · KISA MEAL</div><p id="dailyVerse" style="font-size:clamp(18px,2.8vw,28px);line-height:1.45"></p><div class="note" id="dailyVerseRef"></div><div class="sh2">HADİS · ANLAM AKTARIMI</div><p id="dailyHadith" style="font-size:clamp(18px,2.8vw,28px);line-height:1.45"></p><div class="note" id="dailyHadithRef"></div><div class="note" id="dailyRemaining"></div><button type="button" class="btn gray" id="dailyClose">Kapat</button></div></div>
+<div class="modal" id="themeModal"><div class="box" role="dialog" aria-modal="true" aria-labelledby="themeTitle"><h2 id="themeTitle">🎨 Görünüm tasarımları</h2><p class="note">Yalnız renk değil, tüm arayüz düzeni değişir: menü, ekran çerçevesi, oynatıcı ve kanal panelleri. Seçiminiz kaydedilir; yayın ve favoriler korunur.</p><div class="theme-grid" id="themeGrid"></div><button type="button" class="btn gray" id="themeClose">Kapat</button></div></div>
 <div class="modal" id="modal">
  <div class="box">
   <h2>📋 Kendi kanal listem (M3U)</h2>
@@ -358,7 +653,7 @@ html[data-theme=light] .clear{background:#e7f4ff;color:#805100;border-color:#087
   <label class="tg"><input type="checkbox" id="u_check"> Program açılınca (saatte en çok bir kez) yeni sürümü kontrol et</label>
   <label class="tg"><input type="checkbox" id="u_apply"> Yeni sürüm bulununca otomatik uygula (müzik çalmıyorsa)</label>
   <div class="sh2">GENEL AYARLAR</div>
-  <label class="tg"><input type="checkbox" id="o_logos"> Liste ve kapakta radyo/TV logolarını göster (düşük bellekli ekranda kapalı kalması önerilir)</label>
+  <label class="tg"><input type="checkbox" id="o_logos"> Liste ve çalan yayında müzik kapaklarını / TV-radyo logolarını göster</label>
   <label class="tg"><input type="checkbox" id="o_ms"> Araç / direksiyon medya düğmeleri ve medya bilgisi (değişiklik yeniden açılışta geçerli olur)</label>
   <div class="rg"><span>Yayın tamponu</span><select id="bufferMode"><option value="20">20 sn · düşük bellek</option><option value="40">40 sn · dengeli</option><option value="60">60 sn · dalgalı bağlantı</option></select></div><div class="note">Tampon süreleri hedef değerdir; kaynak yayının sağladığı veriyle sınırlıdır. Değişiklik sonraki yayın açılışında uygulanır.</div><button type="button" class="btn gray" id="favExport">⬇ Favorileri yedekle</button><label>Favori yedeği yükle<input type="file" id="favImport" accept="application/json,.json"></label>
    <div class="rg"><span>Yazı boyutu</span><input type="range" id="o_zoom" min="85" max="140" step="5" value="100"><b id="o_zoom_v">100 %</b></div>
@@ -368,7 +663,7 @@ html[data-theme=light] .clear{background:#e7f4ff;color:#805100;border-color:#087
   <button type="button" class="btn" id="updSave">Kaydet</button>
   <button type="button" class="btn gray" id="updCheck">🔍 Şimdi kontrol et</button>
   <button type="button" class="btn" id="updGo" disabled>⬇ Yeni sürümü yükle</button>
-  <button type="button" class="btn gray" id="updRemove">↺ Yerleşik sürümü yükle (2026.11.27.31)</button>
+  <button type="button" class="btn gray" id="updRemove">↺ Yerleşik sürümü yükle (2026.11.27.35)</button>
   <button type="button" class="btn gray" id="updClose">Kapat</button>
  </div>
 </div>
@@ -462,8 +757,9 @@ const video = $('#video'), tv = $('#tv'), search = $('#search');
 /* ---- Tanı kaydı: hatalar, ağ ve oynatma olayları (bir sonraki açılışta da okunabilir) ---- */
 // Düşük bellekli araç ekranı (örn. 2 GB, Android WebView): uzak logoları yükleme, ağır işleri azalt
 const LITE = !!((navigator.deviceMemory && navigator.deviceMemory <= 2) || /Dalvik/i.test(navigator.userAgent));
-const OPT = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('halil_tv_opts') || '{}') || {}; } catch(e){} return {logos: typeof o.logos === 'boolean' ? o.logos : !LITE, ms: typeof o.ms === 'boolean' ? o.ms : true}; })();
+const OPT = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('halil_tv_opts') || '{}') || {}; } catch(e){} return {logos: typeof o.logos === 'boolean' ? o.logos : true, ms: typeof o.ms === 'boolean' ? o.ms : true}; })();
 const saveOpt = () => { try { localStorage.setItem('halil_tv_opts', JSON.stringify(OPT)); } catch(e){} };
+if(LS.get('halil_tv_artwork33')!=='1'){OPT.logos=true;saveOpt();LS.set('halil_tv_artwork33','1');}
 const T_OPEN = Date.now(), LOGS = [];
 const PREVLOG = (() => { try { return JSON.parse(localStorage.getItem('halil_tv_log') || '[]'); } catch(e) { return []; } })();
 const hostOf = u => { try { return new URL(u, location.href).host || String(u).slice(0, 40); } catch(e) { return String(u).slice(0, 40); } };
@@ -580,13 +876,17 @@ function destroy(){
   try { video.pause(); video.removeAttribute('src'); video.load(); } catch(e){}
   loading(false);
 }
+function musicStage(it){return '<div class="music-stage" role="img" aria-label="Müzik ikonu ve dekoratif ses dalgası"><div class="retro-speaker" aria-hidden="true"></div><div class="retro-dial" aria-hidden="true">88 · 92 · 96 · 100 · 104 · 108 MHz</div><div class="retro-meter" aria-hidden="true"><svg viewBox="0 0 180 118"><rect x="3" y="3" width="174" height="112" rx="7" fill="#b9a77b" stroke="#171d18" stroke-width="7"/><path d="M26 80 Q90 10 154 80" fill="none" stroke="#45473a" stroke-width="2"/><path d="M120 48 Q140 59 154 80" fill="none" stroke="#a45131" stroke-width="4"/><path d="M38 73l-5-8 M58 54l-3-9 M81 45v-10 M105 45l3-9 M129 55l5-8 M149 74l7-5" stroke="#4a4c3b" stroke-width="2"/><path d="M90 93L54 48" stroke="#222922" stroke-width="2"/><circle cx="90" cy="93" r="7" fill="#393e32"/><text x="90" y="29" text-anchor="middle" font-size="10" fill="#373e32">VU • STEREO</text><text x="35" y="98" font-size="9" fill="#464739">−20</text><text x="140" y="98" font-size="9" fill="#464739">+3</text></svg></div><div class="metal-screws" aria-hidden="true"><i></i><i></i><i></i><i></i></div><svg class="ring-wave" viewBox="0 0 180 180" aria-hidden="true"><rect x="89" y="10" width="2" height="8" rx="1" transform="rotate(0 90 90)" style="--delay:-0.00s"/><rect x="89" y="8" width="2" height="10" rx="1" transform="rotate(6 90 90)" style="--delay:-0.09s"/><rect x="89" y="6" width="2" height="12" rx="1" transform="rotate(12 90 90)" style="--delay:-0.18s"/><rect x="89" y="4" width="2" height="14" rx="1" transform="rotate(18 90 90)" style="--delay:-0.27s"/><rect x="89" y="2" width="2" height="16" rx="1" transform="rotate(24 90 90)" style="--delay:-0.36s"/><rect x="89" y="10" width="2" height="18" rx="1" transform="rotate(30 90 90)" style="--delay:-0.45s"/><rect x="89" y="8" width="2" height="20" rx="1" transform="rotate(36 90 90)" style="--delay:-0.54s"/><rect x="89" y="6" width="2" height="8" rx="1" transform="rotate(42 90 90)" style="--delay:-0.63s"/><rect x="89" y="4" width="2" height="10" rx="1" transform="rotate(48 90 90)" style="--delay:-0.72s"/><rect x="89" y="2" width="2" height="12" rx="1" transform="rotate(54 90 90)" style="--delay:-0.81s"/><rect x="89" y="10" width="2" height="14" rx="1" transform="rotate(60 90 90)" style="--delay:-0.90s"/><rect x="89" y="8" width="2" height="16" rx="1" transform="rotate(66 90 90)" style="--delay:-0.00s"/><rect x="89" y="6" width="2" height="18" rx="1" transform="rotate(72 90 90)" style="--delay:-0.09s"/><rect x="89" y="4" width="2" height="20" rx="1" transform="rotate(78 90 90)" style="--delay:-0.18s"/><rect x="89" y="2" width="2" height="8" rx="1" transform="rotate(84 90 90)" style="--delay:-0.27s"/><rect x="89" y="10" width="2" height="10" rx="1" transform="rotate(90 90 90)" style="--delay:-0.36s"/><rect x="89" y="8" width="2" height="12" rx="1" transform="rotate(96 90 90)" style="--delay:-0.45s"/><rect x="89" y="6" width="2" height="14" rx="1" transform="rotate(102 90 90)" style="--delay:-0.54s"/><rect x="89" y="4" width="2" height="16" rx="1" transform="rotate(108 90 90)" style="--delay:-0.63s"/><rect x="89" y="2" width="2" height="18" rx="1" transform="rotate(114 90 90)" style="--delay:-0.72s"/><rect x="89" y="10" width="2" height="20" rx="1" transform="rotate(120 90 90)" style="--delay:-0.81s"/><rect x="89" y="8" width="2" height="8" rx="1" transform="rotate(126 90 90)" style="--delay:-0.90s"/><rect x="89" y="6" width="2" height="10" rx="1" transform="rotate(132 90 90)" style="--delay:-0.00s"/><rect x="89" y="4" width="2" height="12" rx="1" transform="rotate(138 90 90)" style="--delay:-0.09s"/><rect x="89" y="2" width="2" height="14" rx="1" transform="rotate(144 90 90)" style="--delay:-0.18s"/><rect x="89" y="10" width="2" height="16" rx="1" transform="rotate(150 90 90)" style="--delay:-0.27s"/><rect x="89" y="8" width="2" height="18" rx="1" transform="rotate(156 90 90)" style="--delay:-0.36s"/><rect x="89" y="6" width="2" height="20" rx="1" transform="rotate(162 90 90)" style="--delay:-0.45s"/><rect x="89" y="4" width="2" height="8" rx="1" transform="rotate(168 90 90)" style="--delay:-0.54s"/><rect x="89" y="2" width="2" height="10" rx="1" transform="rotate(174 90 90)" style="--delay:-0.63s"/><rect x="89" y="10" width="2" height="12" rx="1" transform="rotate(180 90 90)" style="--delay:-0.72s"/><rect x="89" y="8" width="2" height="14" rx="1" transform="rotate(186 90 90)" style="--delay:-0.81s"/><rect x="89" y="6" width="2" height="16" rx="1" transform="rotate(192 90 90)" style="--delay:-0.90s"/><rect x="89" y="4" width="2" height="18" rx="1" transform="rotate(198 90 90)" style="--delay:-0.00s"/><rect x="89" y="2" width="2" height="20" rx="1" transform="rotate(204 90 90)" style="--delay:-0.09s"/><rect x="89" y="10" width="2" height="8" rx="1" transform="rotate(210 90 90)" style="--delay:-0.18s"/><rect x="89" y="8" width="2" height="10" rx="1" transform="rotate(216 90 90)" style="--delay:-0.27s"/><rect x="89" y="6" width="2" height="12" rx="1" transform="rotate(222 90 90)" style="--delay:-0.36s"/><rect x="89" y="4" width="2" height="14" rx="1" transform="rotate(228 90 90)" style="--delay:-0.45s"/><rect x="89" y="2" width="2" height="16" rx="1" transform="rotate(234 90 90)" style="--delay:-0.54s"/><rect x="89" y="10" width="2" height="18" rx="1" transform="rotate(240 90 90)" style="--delay:-0.63s"/><rect x="89" y="8" width="2" height="20" rx="1" transform="rotate(246 90 90)" style="--delay:-0.72s"/><rect x="89" y="6" width="2" height="8" rx="1" transform="rotate(252 90 90)" style="--delay:-0.81s"/><rect x="89" y="4" width="2" height="10" rx="1" transform="rotate(258 90 90)" style="--delay:-0.90s"/><rect x="89" y="2" width="2" height="12" rx="1" transform="rotate(264 90 90)" style="--delay:-0.00s"/><rect x="89" y="10" width="2" height="14" rx="1" transform="rotate(270 90 90)" style="--delay:-0.09s"/><rect x="89" y="8" width="2" height="16" rx="1" transform="rotate(276 90 90)" style="--delay:-0.18s"/><rect x="89" y="6" width="2" height="18" rx="1" transform="rotate(282 90 90)" style="--delay:-0.27s"/><rect x="89" y="4" width="2" height="20" rx="1" transform="rotate(288 90 90)" style="--delay:-0.36s"/><rect x="89" y="2" width="2" height="8" rx="1" transform="rotate(294 90 90)" style="--delay:-0.45s"/><rect x="89" y="10" width="2" height="10" rx="1" transform="rotate(300 90 90)" style="--delay:-0.54s"/><rect x="89" y="8" width="2" height="12" rx="1" transform="rotate(306 90 90)" style="--delay:-0.63s"/><rect x="89" y="6" width="2" height="14" rx="1" transform="rotate(312 90 90)" style="--delay:-0.72s"/><rect x="89" y="4" width="2" height="16" rx="1" transform="rotate(318 90 90)" style="--delay:-0.81s"/><rect x="89" y="2" width="2" height="18" rx="1" transform="rotate(324 90 90)" style="--delay:-0.90s"/><rect x="89" y="10" width="2" height="20" rx="1" transform="rotate(330 90 90)" style="--delay:-0.00s"/><rect x="89" y="8" width="2" height="8" rx="1" transform="rotate(336 90 90)" style="--delay:-0.09s"/><rect x="89" y="6" width="2" height="10" rx="1" transform="rotate(342 90 90)" style="--delay:-0.18s"/><rect x="89" y="4" width="2" height="12" rx="1" transform="rotate(348 90 90)" style="--delay:-0.27s"/><rect x="89" y="2" width="2" height="14" rx="1" transform="rotate(354 90 90)" style="--delay:-0.36s"/></svg><div class="music-badge"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M23 12v31c-2-1-4-1-6-1-6 0-11 4-11 9s5 8 11 8 11-4 11-9V23l23-5v19c-2-1-4-1-6-1-6 0-11 4-11 9s5 8 11 8 11-4 11-9V5z"/></svg></div><div class="music-wave" aria-hidden="true"><i style="--bar:12px;--speed:0.60s;--delay:-0.00s"></i><i style="--bar:39px;--speed:0.73s;--delay:-0.11s"></i><i style="--bar:52px;--speed:0.86s;--delay:-0.22s"></i><i style="--bar:43px;--speed:0.99s;--delay:-0.33s"></i><i style="--bar:20px;--speed:1.12s;--delay:-0.44s"></i><i style="--bar:28px;--speed:1.25s;--delay:-0.55s"></i><i style="--bar:40px;--speed:1.38s;--delay:-0.66s"></i><i style="--bar:35px;--speed:0.60s;--delay:-0.77s"></i><i style="--bar:21px;--speed:0.73s;--delay:-0.88s"></i><i style="--bar:16px;--speed:0.86s;--delay:-0.99s"></i><i style="--bar:21px;--speed:0.99s;--delay:-1.10s"></i><i style="--bar:17px;--speed:1.12s;--delay:-1.21s"></i><i style="--bar:12px;--speed:1.25s;--delay:-1.32s"></i><i style="--bar:12px;--speed:1.38s;--delay:-0.00s"></i><i style="--bar:19px;--speed:0.60s;--delay:-0.11s"></i><i style="--bar:27px;--speed:0.73s;--delay:-0.22s"></i><i style="--bar:27px;--speed:0.86s;--delay:-0.33s"></i><i style="--bar:15px;--speed:0.99s;--delay:-0.44s"></i><i style="--bar:27px;--speed:1.12s;--delay:-0.55s"></i><i style="--bar:43px;--speed:1.25s;--delay:-0.66s"></i><i style="--bar:44px;--speed:1.38s;--delay:-0.77s"></i><i style="--bar:26px;--speed:0.60s;--delay:-0.88s"></i><i style="--bar:25px;--speed:0.73s;--delay:-0.99s"></i><i style="--bar:48px;--speed:0.86s;--delay:-1.10s"></i><i style="--bar:52px;--speed:0.99s;--delay:-1.21s"></i><i style="--bar:35px;--speed:1.12s;--delay:-1.32s"></i><i style="--bar:17px;--speed:1.25s;--delay:-0.00s"></i><i style="--bar:41px;--speed:1.38s;--delay:-0.11s"></i><i style="--bar:48px;--speed:0.60s;--delay:-0.22s"></i><i style="--bar:36px;--speed:0.73s;--delay:-0.33s"></i><i style="--bar:14px;--speed:0.86s;--delay:-0.44s"></i><i style="--bar:27px;--speed:0.99s;--delay:-0.55s"></i><i style="--bar:33px;--speed:1.12s;--delay:-0.66s"></i><i style="--bar:26px;--speed:1.25s;--delay:-0.77s"></i><i style="--bar:15px;--speed:1.38s;--delay:-0.88s"></i><i style="--bar:14px;--speed:0.60s;--delay:-0.99s"></i><i style="--bar:13px;--speed:0.73s;--delay:-1.10s"></i><i style="--bar:15px;--speed:0.86s;--delay:-1.21s"></i><i style="--bar:16px;--speed:0.99s;--delay:-1.32s"></i><i style="--bar:14px;--speed:1.12s;--delay:-0.00s"></i><i style="--bar:27px;--speed:1.25s;--delay:-0.11s"></i><i style="--bar:36px;--speed:1.38s;--delay:-0.22s"></i><i style="--bar:31px;--speed:0.60s;--delay:-0.33s"></i><i style="--bar:12px;--speed:0.73s;--delay:-0.44s"></i><i style="--bar:34px;--speed:0.86s;--delay:-0.55s"></i><i style="--bar:49px;--speed:0.99s;--delay:-0.66s"></i><i style="--bar:45px;--speed:1.12s;--delay:-0.77s"></i><i style="--bar:22px;--speed:1.25s;--delay:-0.88s"></i><i style="--bar:31px;--speed:1.38s;--delay:-0.99s"></i><i style="--bar:51px;--speed:0.60s;--delay:-1.10s"></i><i style="--bar:50px;--speed:0.73s;--delay:-1.21s"></i><i style="--bar:29px;--speed:0.86s;--delay:-1.32s"></i><i style="--bar:21px;--speed:0.99s;--delay:-0.00s"></i><i style="--bar:40px;--speed:1.12s;--delay:-0.11s"></i><i style="--bar:42px;--speed:1.25s;--delay:-0.22s"></i><i style="--bar:29px;--speed:1.38s;--delay:-0.33s"></i><i style="--bar:12px;--speed:0.60s;--delay:-0.44s"></i><i style="--bar:24px;--speed:0.73s;--delay:-0.55s"></i><i style="--bar:24px;--speed:0.86s;--delay:-0.66s"></i><i style="--bar:18px;--speed:0.99s;--delay:-0.77s"></i><i style="--bar:12px;--speed:1.12s;--delay:-0.88s"></i><i style="--bar:13px;--speed:1.25s;--delay:-0.99s"></i><i style="--bar:20px;--speed:1.38s;--delay:-1.10s"></i><i style="--bar:24px;--speed:0.60s;--delay:-1.21s"></i></div>'+(it.img&&OPT.logos?'<div class="stage-art"><img alt="Yayın kapak görseli" referrerpolicy="no-referrer" decoding="async" src="'+esc(it.img)+'"></div>':'')+'</div>'; }
 function showNow(){
   const it = current, T = TYPE[it.type];
+  document.querySelector('.player').classList.toggle('is-tv',it.type==='tv');
+  $('#cover').classList.toggle('playing',!video.paused&&!video.ended&&video.readyState>=2);
+  const art=$('#nowArtwork');art.hidden=!(OPT.logos&&it.img);if(OPT.logos&&it.img){art.src=it.img;art.onerror=()=>{art.hidden=true;};}else art.removeAttribute('src');
   $('#name').textContent = it.name; $('#sub').textContent = it.sub || T.l; $('#eyebrow').textContent = 'ŞİMDİ OYNATILIYOR';
   const cv = $('#cover');
   if (it.type === 'radio' || it.type === 'music') {
-    cv.innerHTML = it.img && OPT.logos ? '<img alt="" referrerpolicy="no-referrer" src="' + esc(it.img) + '">' : T.ico;
-    const im = cv.querySelector('img'); if (im) im.onerror = () => { cv.textContent = T.ico; };
+    cv.innerHTML = musicStage(it);
+    const im = cv.querySelector('.stage-art img'); if (im) im.onerror = () => { im.parentElement.remove(); };
     cv.classList.add('show');
   } else cv.classList.remove('show');
   $('#live').textContent = it.type === 'music' ? 'MÜZİK' : $('#live').textContent;
@@ -598,7 +898,7 @@ function showNow(){
 let stallSince = 0, stallRecoveries = 0, resumeAt = 0;
 let bufferSeconds = Math.max(20,Math.min(60,+LS.get('halil_tv_buffer_seconds') || (LITE?20:40)));
 let skipDir = 0, skipLeft = 0;
-function playItem(it, list, i, keep){ stallRecoveries=0; stallSince=0; resumeAt=0; if (!keep) skipDir = 0; if (list) { queue = list; qIdx = i; } current = it; if(it.type === 'tv' && svOn && !svPrev) svHide(); try { LS.set('halil_tv_last', JSON.stringify(it)); } catch(e){} logEv('oynat', it.name + ' @ ' + hostOf(it.src && it.src[0] || '')); srcIdx = 0; showNow(); loadStream(); }
+function playItem(it, list, i, keep){ stallRecoveries=0; stallSince=0; resumeAt=0; if (!keep) skipDir = 0; if (list) { queue = list; qIdx = i; } current = it; if(it.type === 'tv' && svOn && !svPrev) svHide(); try { LS.set('halil_tv_last', JSON.stringify(it)); } catch(e){} logEv('oynat', it.name + ' @ ' + hostOf(it.src && it.src[0] || '')); srcIdx = 0; showNow(); loadStream(); ensureArtwork([it]); }
 function loadStream(){
   const it = current; if (!it || !it.src || !it.src.length) return;
   destroy(); stallSince=0; const my = token;
@@ -657,11 +957,12 @@ function iaFiles(meta){
     .map(x => x.f);
 }
 const iaUrl = (id, name) => 'https://archive.org/download/' + encodeURIComponent(id) + '/' + String(name).split('/').map(encodeURIComponent).join('/');
+const IA_KNOWN_ARTISTS = ['ahmet kaya','baris manco','cem karaca','muslum gurses','sezen aksu','ibrahim tatlises','orhan gencebay','ferdi tayfur','zeki muren','neset ertas','selda bagcan','edip akbayram','zulfu livaneli','tarkan','sila','sertab erener','ebru gundes','bulent ersoy','sibel can'];
 const iaTRDiacritic = /[ışğüöçİŞĞÜÖÇ]/;
 function iaLooksTurkish(d){
   if (iaTurkish(d)) return true;
   const t = iaText(d.title) + ' ' + iaText(d.creator);
-  const known=['ahmet kaya','baris manco','cem karaca','muslum gurses','sezen aksu','ibrahim tatlises','orhan gencebay','ferdi tayfur','zeki muren','neset ertas','selda bagcan','edip akbayram','zulfu livaneli','tarkan','sila','sertab erener','ebru gundes','bulent ersoy','sibel can'];
+  const known=IA_KNOWN_ARTISTS;
   return known.some(name=>iaMatch(t,name)) || iaTRDiacritic.test(t) || /t[üu]rk[üi]?|arabesk|t[üu]rk[üu]|halk m[üu]zi[ğg]i|sanat m[üu]zi[ğg]i/i.test(t);
 }
 async function iaPool(items, work, limit){
@@ -689,6 +990,75 @@ function iaArtistFocus(d,q){
  return iaMatch(creator,q)||(!/derleme|karisik|various|compilation|mixed|collection/i.test(fold(title))&&iaMatch(title,q));
 }
 
+
+function iaCleanIdentity(text){
+ return fold(text).replace(/\.(mp3|flac|ogg|oga|m4a|wav)$/i,'')
+  .replace(/(?:official\s*(?:music\s*)?(?:video|audio|clip)|resmi\s*(?:video|klip)|\b(?:hd|hq|4k|mp3|flac|wav|ogg|m4a)\b|\b\d{2,4}\s*kbps\b)/g,' ')
+  .replace(/^[0-9]{1,3}[\s._-]+/,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+}
+function iaSongIdentity(row){
+ let artist=iaCleanIdentity(row.artist||'');
+ const fromTitle=IA_KNOWN_ARTISTS.find(a=>iaMatch(row.name+' '+(row.album||''),a));
+ if(!artist||/^(unknown|various artists|various|sanatci bilinmiyor|icerik yaraticisi|\d+)$/.test(artist))artist=fromTitle||artist;
+ const known=IA_KNOWN_ARTISTS.find(a=>iaMatch(artist,a));if(known)artist=known;
+ let title=iaCleanIdentity(row.name||'');
+ if(artist){if(title.startsWith(artist+' '))title=title.slice(artist.length).trim();if(title.endsWith(' '+artist))title=title.slice(0,-artist.length).trim();}
+ // Unidentified artists are kept album-scoped, rather than merging unrelated performers.
+ return (artist||('album:'+iaCleanIdentity(row.album||row.id)))+'|'+title;
+}
+function iaDedupeRows(rows){
+ const map=new Map(),out=[];
+ for(const row of rows){
+  if(!row)continue;const key=row.type==='music'?iaSongIdentity(row):row.id;
+  const old=map.get(key);
+  if(!old){const copy={...row,src:Array.from(new Set(row.src||[])).slice(0,4)};map.set(key,copy);out.push(copy);}
+  else {old.src=Array.from(new Set(old.src.concat(row.src||[]))).slice(0,4);if(!old.img&&row.img)old.img=row.img;}
+ }
+ return out;
+}
+
+
+const artworkCache = new Map(), artworkPending = new Map();
+function iaArtwork(id,meta,track){
+ const images=(meta&&meta.files||[]).filter(f=>/\.(jpe?g|png|webp|gif)$/i.test(f.name||''));
+ if(!images.length)return '';
+ const stem=fold(String(track||'').replace(/\.[^.]+$/,''));
+ const rank=f=>{
+  const name=fold(f.name||'');
+  if(stem&&fold(name.replace(/\.[^.]+$/,''))===stem)return 100;
+  if(/(?:cover|front|folder|kapak)/i.test(name)&&!/back|arka/i.test(name))return 80;
+  if(/__ia_thumb/i.test(name))return 60;
+  if(/album|artwork/i.test(name))return 50;
+  return /back|arka|booklet|scan/i.test(name)?1:20;
+ };
+ const chosen=images.slice().sort((a,b)=>rank(b)-rank(a))[0];
+ return +chosen.size>1500000?'https://archive.org/services/img/'+encodeURIComponent(id):iaUrl(id,chosen.name);
+}
+function iaItemId(it){
+ for(const src of it.src||[]){try{const u=new URL(src);if(u.hostname==='archive.org'){const m=u.pathname.match(/^\/download\/([^/]+)\//);if(m)return decodeURIComponent(m[1]);}}catch(e){}}
+ return '';
+}
+async function ensureArtwork(items){
+ if(!OPT.logos)return;
+ const todo=items.filter(it=>it&&it.type==='music'&&!it.img&&iaItemId(it)).slice(0,80);
+ let favChanged=false;
+ await iaPool(todo,async it=>{
+  const id=iaItemId(it);try{
+   let meta=artworkCache.get(id);
+   if(meta===undefined){
+    if(!artworkPending.has(id))artworkPending.set(id,getJSON(IA_META+encodeURIComponent(id),12000).then(m=>{artworkCache.set(id,m);return m;}).finally(()=>artworkPending.delete(id)));
+    meta=await artworkPending.get(id);
+   }
+   const img=iaArtwork(id,meta);if(!img)return;
+   it.img=img;
+   const f=FAVS.find(f=>f.id===it.id);if(f&&!f.img){f.img=img;favChanged=true;}
+   if(current&&current.id===it.id){current.img=img;try{LS.set('halil_tv_last',JSON.stringify(current));}catch(e){}showNow();}
+  }catch(e){}
+ },2);
+ if(favChanged)saveFavs();
+ if(todo.length)render();
+}
+
 async function sMusic(q){
   if (!q) { const e = new Error('q'); e.needQuery = true; throw e; }
   const safe = q.replace(/[()"~^:]/g, ' ').replace(/[ ]+/g, ' ').trim();
@@ -705,7 +1075,7 @@ async function sMusic(q){
   docs.sort((a,b)=>Number(iaArtistFocus(b,safe))-Number(iaArtistFocus(a,safe))||Number(iaMatch(iaText(b.creator),safe))-Number(iaMatch(iaText(a.creator),safe))||(Number(b.downloads)||0)-(Number(a.downloads)||0));
   const picks = docs.slice(0, 36);
   const resolved = await iaPool(picks, async d => {
-    const meta = await getJSON(IA_META + encodeURIComponent(d.identifier), 12000), files = iaFiles(meta);
+    const meta = await getJSON(IA_META + encodeURIComponent(d.identifier), 12000), files = iaFiles(meta); artworkCache.set(d.identifier,meta);
     if (!files.length) return [];
     const md=meta.metadata||{}, creator=iaText(md.creator)||iaText(d.creator), album=iaText(md.title)||iaText(d.title)||d.identifier;
     const focused=iaArtistFocus({creator,title:album},safe), explore=fold(safe)==='turk';
@@ -719,15 +1089,14 @@ async function sMusic(q){
       if(!explore && !focused && !iaMatch(name+' '+fileArtist,safe))return;
       rows.push({ id:'ia_' + d.identifier + '_' + f.name, type:'music', name,
         sub:'Internet Archive · ' + (creator || 'Sanatçı bilinmiyor') + (d.year ? ' · ' + iaText(d.year) : '') + ' · ' + album + (secs ? ' · ' + Math.floor(secs / 60) + ':' + String(Math.round(secs % 60)).padStart(2, '0') : '') + ' · Tam parça',
-        artist:fileArtist||creator, img:'', ab:creator ? creator.slice(0, 2).toUpperCase() : 'IA', src:[iaUrl(d.identifier, f.name)], album });
+        artist:fileArtist||creator, img:iaArtwork(d.identifier,meta,f.name), ab:creator ? creator.slice(0, 2).toUpperCase() : 'IA', src:[iaUrl(d.identifier, f.name)], album });
     });
     return rows;
   }, !video.paused ? 2 : (LITE?3:5));
   const rows = resolved.flat().filter(Boolean);
-  const seenNames = new Set();
-  const unique = rows.filter(r => { const k = r.id; if (seenNames.has(k)) return false; seenNames.add(k); return true; });
+  const unique = iaDedupeRows(rows).slice(0,80);
   unique.total = docs.length;
-  return unique.slice(0, 80);
+  return unique;
 }
 /* ---- Arama: yalnızca 🔍 / Enter ile çalışır, yazarken internete gitmez ---- */
 function extName(l){ let q = false; for (let i = 0; i < l.length; i++) { const c = l[i]; if (c === '"') q = !q; else if (c === ',' && !q) return l.slice(i + 1).trim(); } return ''; }
@@ -919,6 +1288,7 @@ function toggleFav(it){
 function moveFav(id, d){ const i = FAVS.findIndex(f => f.id === id); if (i < 0) return; const music = FAVS[i].type === 'music'; let n = i + d; while (n >= 0 && n < FAVS.length && (FAVS[n].type === 'music') !== music) n += d; if (n < 0 || n >= FAVS.length) return; [FAVS[i], FAVS[n]] = [FAVS[n], FAVS[i]]; saveFavs(); render(); }
 function render(){
   const q = fold(search.value); sections = []; let h = '';
+  if(mode==='music'&&selectedFav===null)res=iaDedupeRows(res);
   if (res.length) sections.push({t:mode === 'tv' ? '📺 TV SONUÇLARI' : mode === 'radio' ? '📻 RADYO SONUÇLARI' : mode === 'music' ? '🎵 MÜZİK SONUÇLARI · TÜRKİYE' : '📋 LİSTEM', k:'res', items:res, c:'var(--c)'});
   if (selectedFav !== null) sections = [{t:selectedFav ? '🎵 MÜZİK FAVORİLERİM' : '⭐ TV / RADYO FAVORİLERİM', k:'fav', items:FAVS.filter(f => (f.type === 'music') === selectedFav && (!q || fold(f.name + ' ' + (f.sub || '')).includes(q))), c:'var(--a)'}];
   if (!sections.length) h = '<div class="empty">' + (mode === 'list' ? 'Henüz kayıtlı liste yok. ➕ ile M3U listenizi ekleyin.' : 'Liste yükleniyor veya kayıt bulunamadı. İnternet bağlantınızı kontrol edin; arama yapabilir veya favorilerinizi açabilirsiniz.') + '</div>';
@@ -979,14 +1349,60 @@ $('#o_zoom').onchange = e => { uiZoom(e.target.value); toast('Yazı boyutu: ' + 
 $('#mute').onclick = () => { video.muted = !video.muted; };
 
 /* ---- Tema, tam ekran ---- */
-const THEMES = [['night', 'Gece mavisi', '#0b1426'], ['dark', 'Koyu', '#070a12'], ['light', 'Açık', '#edf2f8']];
-function applyTheme(n, say){
-  const t = THEMES.find(x => x[0] === n) || THEMES[0];
-  document.documentElement.setAttribute('data-theme', t[0]); $('meta[name=theme-color]').setAttribute('content', t[2]); LS.set('halil_tv_theme', t[0]);
-  if (say) toast('🎨 Tema: ' + t[1]);
+
+const conceptApp=$('#app');
+const conceptNodes={player:document.querySelector('.player'),library:document.querySelector('.library'),nav:document.querySelector('.player .chips'),search:document.querySelector('.library .tools'),controls:document.querySelector('.player .controls'),info:document.querySelector('.player .info'),seek:document.querySelector('.player .seekrow'),vol:document.querySelector('.player .vol')};
+const conceptAnchors={};Object.entries(conceptNodes).forEach(([key,node])=>{const anchor=document.createComment('original '+key);node.before(anchor);conceptAnchors[key]=anchor;});
+const conceptShell=document.createElement('main');conceptShell.className='concept-shell';conceptShell.hidden=true;document.querySelector('.top').after(conceptShell);
+const conceptSlots={};['nav','play','search','library','transport'].forEach(key=>{const el=document.createElement('div');el.className='concept-'+key;conceptSlots[key]=el;conceptShell.append(el);});
+const navHeading=document.createElement('h2');navHeading.textContent='MEDYA';conceptSlots.nav.append(navHeading);
+const listHeading=document.createElement('h2');listHeading.textContent='KANALLAR / FAVORİLER';conceptSlots.library.append(listHeading);
+const navDefs={favBtn:['TV / Radyo Favorileri','star'],musicFavBtn:['Müzik Favorileri','star'],mTv:['TV','tv'],mRadio:['Radyo','radio'],mList:['Listem','list'],mMusic:['Müzik','music'],listBtn:['Liste ekle','plus']};
+const iconPaths={tv:'<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 22h8M12 18v4M8 1l4 4 4-4"/>',radio:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M5 7l13-5M13 12h5M13 16h5"/><circle cx="8" cy="14" r="2"/>',music:'<path d="M9 17V5l11-2v12M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>',star:'<path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>',list:'<path d="M8 5h13M8 12h13M8 19h13"/><circle cx="3" cy="5" r="1"/><circle cx="3" cy="12" r="1"/><circle cx="3" cy="19" r="1"/>',plus:'<path d="M12 4v16M4 12h16"/>'};
+const originalNav=new Map();Object.entries(navDefs).forEach(([id,[label,icon]])=>{const btn=$('#'+id);originalNav.set(id,btn.innerHTML);btn.dataset.navLabel=label;btn.setAttribute('title',label);});
+function setConceptLayout(theme){
+ const enabled=['glass','cyber','retro','aurora','metal'].includes(theme);
+ conceptApp.classList.toggle('concept-active',enabled);conceptShell.hidden=!enabled;
+ if(enabled){
+  conceptSlots.play.append(conceptNodes.player);conceptSlots.library.append(conceptNodes.library);conceptSlots.nav.append(conceptNodes.nav);conceptSlots.search.append(conceptNodes.search);conceptSlots.transport.append(conceptNodes.controls,conceptNodes.seek,conceptNodes.vol);
+  Object.entries(navDefs).forEach(([id,[label,icon]])=>{const btn=$('#'+id);if(btn.querySelector('.nav-icon'))return;btn.textContent='';const wrap=document.createElement('span');wrap.className='nav-icon';wrap.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+iconPaths[icon]+'</svg>';const text=document.createElement('span');text.className='nav-label';text.textContent=label;btn.append(wrap,text);});
+ }else{
+  Object.entries(conceptNodes).forEach(([key,node])=>conceptAnchors[key].before(node));Object.entries(navDefs).forEach(([id])=>{$('#'+id).innerHTML=originalNav.get(id);});
+ }
 }
-applyTheme(LS.get('halil_tv_theme') || 'night');
-$('#theme').onclick = () => { const i = THEMES.findIndex(x => x[0] === document.documentElement.getAttribute('data-theme')); applyTheme(THEMES[(i + 1) % 3][0], true); };
+
+const THEMES = [
+ ['glass','1 · Modern Glass','#101a24',['#182735','#b063f5','#36e7e9'],'Sol menü · cam ekran · sağ liste'],
+ ['cyber','2 · Cyberpunk High-Tech','#020c14',['#071d29','#25edee','#a9fbea'],'İkon rayı · dikey oynatıcı · kanal matrisi'],
+ ['retro','3 · Studio Retro & Analog','#302117',['#6c4d36','#edcf93','#83dfc8'],'Ahşap konsol · hoparlör · analog VU'],
+ ['aurora','4 · Aurora / Ultra-Modern','#0d2428',['#15383e','#53e0db','#a471b5'],'Sol üst oynatıcı · tam geniş kart ızgarası'],
+ ['metal','5 · Industrial Metal','#181a1d',['#383c42','#f19a4f','#79dbe7'],'Mekanik menü · dairesel ekran · sağ panel'],
+ ['night','Gece mavisi','#0b1426',['#14213a','#f0c27f','#86c7ee'],'Önceki görünüm'],
+ ['dark','Orijinal koyu','#070a12',['#111827','#ffb020','#36e4ff'],'Önceki görünüm'],
+ ['light','Açık','#edf2f8',['#edf2f8','#b96300','#006d88'],'Aydınlık görünüm']
+];
+function applyTheme(n,say){
+ const t=THEMES.find(x=>x[0]===n)||THEMES[0];
+ document.documentElement.setAttribute('data-theme',t[0]);$('meta[name=theme-color]').setAttribute('content',t[2]);LS.set('halil_tv_theme',t[0]);setConceptLayout(t[0]);
+ document.querySelectorAll('.theme-choice').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.theme===t[0])));
+ if(say)toast('🎨 Tema: '+t[1]);
+}
+const themeGrid=$('#themeGrid');
+THEMES.forEach(t=>{
+ const btn=document.createElement('button');btn.type='button';btn.className='theme-choice';btn.dataset.theme=t[0];btn.setAttribute('aria-pressed','false');
+ const title=document.createElement('b');title.textContent=t[1];btn.append(title);
+ const mini=document.createElement('span');mini.className='theme-mini';mini.dataset.mini=t[0];mini.setAttribute('aria-hidden','true');mini.innerHTML='<i class="mini-nav"></i><i class="mini-screen"><em>♫</em></i><i class="mini-list"></i><i class="mini-controls"></i>';btn.append(mini);
+ const desc=document.createElement('span');desc.className='theme-desc';desc.textContent=t[4];btn.append(desc);
+ btn.addEventListener('click',()=>{applyTheme(t[0],true);$('#themeModal').classList.remove('show');$('#theme').focus();});themeGrid.append(btn);
+});
+applyTheme(LS.get('halil_tv_visual34')==='1'?(LS.get('halil_tv_theme')||'glass'):'glass');LS.set('halil_tv_visual34','1');
+$('#theme').onclick=()=>{$('#themeModal').classList.add('show');const selected=themeGrid.querySelector('[aria-pressed=true]');if(selected)selected.focus();};
+function closeTheme(){ $('#themeModal').classList.remove('show');$('#theme').focus();}
+$('#themeClose').onclick=closeTheme;$('#themeModal').addEventListener('click',e=>{if(e.target===$('#themeModal'))closeTheme();});
+document.addEventListener('keydown',e=>{if(!$('#themeModal').classList.contains('show'))return;if(e.key==='Escape')closeTheme();if(e.key==='Tab'){const all=$('#themeModal').querySelectorAll('button');const first=all[0],last=all[all.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+function syncMusicWave(){ $('#cover').classList.toggle('playing',!!(current&&current.type!=='tv'&&!video.paused&&!video.ended&&video.readyState>=2&&!tv.classList.contains('loading'))); }
+video.addEventListener('playing',syncMusicWave);
+['pause','waiting','stalled','ended','emptied','error'].forEach(event=>video.addEventListener(event,()=>$('#cover').classList.remove('playing')));
 let full = false, fsT = null;
 function uiShow(){ tv.classList.add('ui'); clearTimeout(fsT); fsT = setTimeout(() => tv.classList.remove('ui'), 6000); }
 function enterFull(){ if (full) return; full = true; tv.classList.add('full'); uiShow(); }
@@ -1347,7 +1763,7 @@ function applyUpdate(force){
 const updSet = $('#updSet');
 $('#updBtn').onclick = () => {
   $('#updUrl').value = UPD.url; $('#o_logos').checked = OPT.logos; $('#o_ms').checked = OPT.ms; $('#u_check').checked = UPD.check; $('#u_apply').checked = UPD.apply;
-  const builtinVersion = '2026.11.27.31';
+  const builtinVersion = '2026.11.27.35';
   $('#updRemove').textContent = '↺ Yerleşik sürümü yükle (' + builtinVersion + ')';
   $('#updInfo').textContent = 'Yerleşik sürüm: ' + builtinVersion + ' · Sürüm: ' + APP_VERSION + ' · kaynak: ' + srcLabel() + (UPD.last ? ' · son kontrol: ' + new Date(UPD.last).toLocaleString('tr-TR') : '');
   updMsg(pendUpd ? '⬇ Yeni sürüm hazır: ' + pendUpd.ver : ''); $('#updGo').disabled = !pendUpd; updSet.classList.add('show'); kbT = $('#updUrl');
@@ -1357,7 +1773,7 @@ const updClose = () => { kbClose(); updSet.classList.remove('show'); kbT = searc
 $('#updClose').onclick = updClose; updSet.addEventListener('click', e => { if (e.target === updSet) updClose(); });
 $('#updKb').onclick = () => { if (kbOn) kbClose(); else { kbT = $('#updUrl'); kbOpen(); } };
 const updRead = () => { UPD.url = toRaw($('#updUrl').value) || DEFAULT_UPD_URL; $('#updUrl').value = UPD.url; UPD.check = $('#u_check').checked; UPD.apply = $('#u_apply').checked; saveUpd(); };
-$('#o_logos').onchange = () => { OPT.logos = $('#o_logos').checked; saveOpt(); render(); if ($('#favs').classList.contains('show')) fvRender(); updMsg('Logolar ' + (OPT.logos ? 'açıldı.' : 'kapatıldı.')); };
+$('#o_logos').onchange = () => { OPT.logos = $('#o_logos').checked; saveOpt(); render(); if ($('#favs').classList.contains('show')) fvRender(); if(current)showNow();if(OPT.logos)ensureArtwork(FAVS.concat(res));updMsg('Kapak / logolar ' + (OPT.logos ? 'açıldı.' : 'kapatıldı.')); };
 $('#o_ms').onchange = () => { OPT.ms = $('#o_ms').checked; saveOpt(); updMsg('Medya düğmeleri ' + (OPT.ms ? 'açık' : 'kapalı') + ': uygulamayı yeniden açınca geçerli olur.'); };
 $('#u_check').onchange = () => { updRead(); if (UPD.check) checkUpdate(true, true); else updMsg('Açılışta otomatik kontrol kapatıldı.'); };                 // işaretleyince hemen algıla
 $('#u_apply').onchange = () => {                                                                                                                              // işaretleyince hemen uygula
@@ -1388,9 +1804,9 @@ $('#updateResultInstall').onclick = () => { $('#updateResultModal').classList.re
 $('#updGo').onclick = () => applyUpdate(true);
 $('#updGo2').onclick = () => applyUpdate(true); $('#updX').onclick = () => { $('#updbar').hidden = true; };
 $('#updRemove').onclick = async () => {
-  $('#updRemove').disabled = true; setProg(null, 'Yerleşik sürüm 2026.11.27.31 indiriliyor…', true);
+  $('#updRemove').disabled = true; setProg(null, 'Yerleşik sürüm 2026.11.27.35 indiriliyor…', true);
   try {
-    const target = new URL('yerlesik.html', location.href); target.searchParams.set('v', '2026.11.27.31');
+    const target = new URL('yerlesik.html', location.href); target.searchParams.set('v', '2026.11.27.35');
     const response = await fetch(target.href, {cache:'no-store'});
     if (!response.ok) throw new Error('Yerleşik dosya bulunamadı (HTTP ' + response.status + '). Üç dosyayı birlikte yükleyin.');
     let html = '', got = 0; const total = +response.headers.get('content-length') || 0;
@@ -1401,7 +1817,7 @@ $('#updRemove').onclick = async () => {
       } html += decoder.decode();
     } else html = await response.text();
     const version = (html.match(/<meta name="app-version" content="([^"]+)"/) || [])[1];
-    if (version !== '2026.11.27.31' || !html.includes('window.__ready = true')) throw new Error('Yerleşik dosyanın sürümü 2026.11.27.31 değil. Paketteki yerlesik.html dosyasını yükleyin.');
+    if (version !== '2026.11.27.35' || !html.includes('window.__ready = true')) throw new Error('Yerleşik dosyanın sürümü 2026.11.27.35 değil. Paketteki yerlesik.html dosyasını yükleyin.');
     ['halil_tv_app_html', 'halil_tv_app_ver', 'halil_tv_booting'].forEach(k => localStorage.removeItem(k));
     sessionStorage.removeItem('halil_tv_bootdone'); sessionStorage.setItem('halil_tv_install_target', version);
     const o = JSON.parse(LS.get('halil_tv_upd') || '{}'); o.apply = false; LS.set('halil_tv_upd', JSON.stringify(o));
@@ -1490,18 +1906,18 @@ document.addEventListener('keydown', e => {
 
 
 function readListCache(m){
-  try { const rows = JSON.parse(LS.get('halil_tv_results_' + m) || '[]'); if (Array.isArray(rows) && rows.length) return rows.filter(f => f && f.id && TYPE[f.type] && (m === 'list' || f.type === m)); } catch(e){}
+  try { const rows = JSON.parse(LS.get('halil_tv_results_' + m) || '[]'); if (Array.isArray(rows) && rows.length) {const valid=rows.filter(f => f && f.id && TYPE[f.type] && (m === 'list' || f.type === m));return m==='music'?iaDedupeRows(valid):valid;} } catch(e){}
   if (m === 'list') return [];
   const items = FAVS.filter(f => f.type === m);
   if (current && current.type === m && !items.some(f => f.id === current.id)) items.unshift(current);
-  return items;
+  return m==='music'?iaDedupeRows(items):items;
 }
 function saveListCache(){ try { LS.set('halil_tv_results_' + mode, JSON.stringify(res.slice(0,80))); } catch(e){} }
 function showFavList(music){
   clearTimeout(autoSearchTimer); sTok++; selectedFav = music; search.value = '';
   ['mTv','mRadio','mList','mMusic'].forEach(id => $('#'+id).classList.remove('on'));
   $('#favBtn').classList.toggle('on', !music); $('#musicFavBtn').classList.toggle('on', music);
-  $('#status').textContent = music ? 'Müzik favorileriniz' : 'TV / Radyo favorileriniz'; render();
+  $('#status').textContent = music ? 'Müzik favorileriniz' : 'TV / Radyo favorileriniz'; render();ensureArtwork(FAVS.filter(f=>(f.type==='music')===music));
 }
 $('#shareQrBtn').onclick = () => { kbClose(); $('#shareQrModal').classList.add('show'); };
 $('#shareQrClose').onclick = () => $('#shareQrModal').classList.remove('show');
@@ -1585,7 +2001,7 @@ try {   // son çalınan kanalı geri yükle (çalmaz; ▶ düğmesiyle devam ed
     showNow(); $('#eyebrow').textContent = 'SON ÇALINAN · ▶ ile devam edin'; $('#live').textContent = 'HAZIR';
   }
 } catch(e){}
-res = readListCache(mode); render();
+res = readListCache(mode); render();ensureArtwork(FAVS.concat(current?[current]:[]));
 setTimeout(() => { if(selectedFav === null && mode === 'tv') runSearch(); }, 300);
 window.__ready = true;
 notifyInstallComplete();
