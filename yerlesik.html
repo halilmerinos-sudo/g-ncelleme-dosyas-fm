@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1426">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
-<meta name="app-version" content="2026.11.27.44">
+<meta name="app-version" content="2026.11.27.46">
 <script>
 // Kendini güncelleme: kayıtlı (indirilmiş) sürüm bu dosyadakinden yeniyse onu çalıştırır; açılmazsa 9 sn sonra eski sürüme döner.
 (function(){
@@ -1331,7 +1331,10 @@ html[data-theme=fwhite] .heart.on{color:#c2456e}
 .list .row{min-height:calc(78px*var(--row-h,1))!important}
 .concept-nav .chip{font-size:calc(14.5px*var(--fs-btn,1))!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.18}
 .concept-nav .chip>*{min-width:0}
-html[data-ford] .concept-nav .nav-label{font-size:calc(13.2px*var(--fs-btn,1))!important;line-height:1.2;overflow-wrap:break-word}
+.concept-nav .nav-label{font-size:calc(12.9px*var(--fs-btn,1))!important;line-height:1.18;overflow-wrap:break-word}
+html[data-theme=glass] .concept-play .tv,html[data-theme=glass] .tv{aspect-ratio:16/9!important;height:auto!important;max-height:none!important}
+html[data-theme=glass] .tv{background:#05070d}
+html:not([data-ford]) #fordHeart,html:not([data-ford]) #hd{display:none!important}
 @media(max-width:760px){
  html[data-ford] .concept-transport .trk,html[data-ford] .concept-transport .eq{display:none!important}
  .ford-badge{margin:2px auto 0!important}
@@ -1370,6 +1373,7 @@ html[data-theme=fwhite] .gl2{background:#0d213714}
    <button type="button" class="ico" id="svBtn" title="Ekran koruyucu ayarları">🖼</button>
    <button type="button" class="ico" id="shareQrBtn" title="Program adresi karekodu">▦</button>
    <button type="button" class="ico" id="diagBtn" title="Tanı raporu">🩺</button>
+   <button type="button" class="ico" id="histBtn" title="İzleme ve dinleme geçmişi">🕒</button>
    <button type="button" class="ico" id="theme" title="Tema seçenekleri" aria-haspopup="dialog">🎨 Tema</button>
    <button type="button" class="ico" id="fsBtn" title="Tam ekran">⛶</button>
   </div>
@@ -1404,7 +1408,7 @@ html[data-theme=fwhite] .gl2{background:#0d213714}
    <button type="button" class="ctl play" id="play" aria-label="Oynat / Duraklat">▶</button>
    <button type="button" class="ctl stop" id="stop" aria-label="Durdur">⏹</button>
    <button type="button" class="ctl" id="next" aria-label="Sonraki">⏭</button>
-   <button type="button" class="ctl mu" id="mute" aria-label="Sessiz">🔇</button>
+   <button type="button" class="ctl mu" id="mute" aria-label="Sessiz">🔊</button>
   </div>
   <div class="info">
    <img id="nowArtwork" hidden alt="Çalan yayının kapak veya logosu" referrerpolicy="no-referrer" decoding="async">
@@ -1476,10 +1480,15 @@ html[data-theme=fwhite] .gl2{background:#0d213714}
   <div class="note">Bu ayarlar yalnız görünümü büyütür; yayın, favoriler ve listeler değişmez. Seçiminiz kaydedilir.</div>
   <div class="note" id="updMsg"></div>
   <div id="updProg" hidden><div class="ptxt" id="updPtxt"></div><div class="pbar" id="updPbar"><i id="updFill"></i></div></div>
+  <div class="sh2">🔒 EBEVEYN KİLİDİ</div>
+  <label class="tg"><input type="checkbox" id="pinOn"> Açılışta 4 haneli PIN sor (çocuklar programa giremez)</label>
+  <div class="urlrow"><input id="pinSet" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Yeni PIN (4 hane)"><button type="button" class="btn gray" id="pinSave" style="width:auto;margin:0;padding:0 16px">Kaydet</button></div>
+  <div class="note" id="pinMsg">PIN yalnızca bu cihazda saklanır. Kilidi açmadan ayarlara ulaşılamaz.</div>
+  <button type="button" class="btn gray" id="pinOff">PIN kilidini kaldır</button>
   <button type="button" class="btn" id="updSave">Kaydet</button>
   <button type="button" class="btn gray" id="updCheck">🔍 Şimdi kontrol et</button>
   <button type="button" class="btn" id="updGo" disabled>⬇ Yeni sürümü yükle</button>
-  <button type="button" class="btn gray" id="updRemove">↺ Yerleşik sürümü yükle (2026.11.27.44)</button>
+  <button type="button" class="btn gray" id="updRemove">↺ Yerleşik sürümü yükle (2026.11.27.46)</button>
   <button type="button" class="btn gray" id="updClose">Kapat</button>
  </div>
 </div>
@@ -1715,7 +1724,7 @@ function showNow(){
 let stallSince = 0, stallRecoveries = 0, resumeAt = 0;
 let bufferSeconds = Math.max(20,Math.min(60,+LS.get('halil_tv_buffer_seconds') || (LITE?20:40)));
 let skipDir = 0, skipLeft = 0;
-function playItem(it, list, i, keep){ stallRecoveries=0; stallSince=0; resumeAt=0; if (!keep) skipDir = 0; if (list) { queue = list; qIdx = i; } current = it; if(it.type === 'tv' && svOn && !svPrev) svHide(); try { LS.set('halil_tv_last', JSON.stringify(it)); } catch(e){} logEv('oynat', it.name + ' @ ' + hostOf(it.src && it.src[0] || '')); srcIdx = 0; showNow(); loadStream(); ensureArtwork([it]); }
+function playItem(it, list, i, keep){ stallRecoveries=0; stallSince=0; resumeAt=0; if (!keep) skipDir = 0; if (list) { queue = list; qIdx = i; } current = it; if (typeof histAdd === 'function') histAdd(it); if(it.type === 'tv' && svOn && !svPrev) svHide(); try { LS.set('halil_tv_last', JSON.stringify(it)); } catch(e){} logEv('oynat', it.name + ' @ ' + hostOf(it.src && it.src[0] || '')); srcIdx = 0; showNow(); loadStream(); ensureArtwork([it]); }
 function loadStream(){
   const it = current; if (!it || !it.src || !it.src.length) return;
   destroy(); stallSince=0; const my = token;
@@ -2200,29 +2209,11 @@ function setConceptLayout(theme){
 const THEMES = [
  ['glass','1 · Modern Glass','#101a24',['#182735','#b063f5','#36e7e9'],'Sol menü · cam ekran · sağ liste'],
  ['cyber','2 · Cyberpunk High-Tech','#020c14',['#071d29','#25edee','#a9fbea'],'İkon rayı · dikey oynatıcı · kanal matrisi'],
- ['retro','3 · Studio Retro & Analog','#302117',['#6c4d36','#edcf93','#83dfc8'],'Ahşap konsol · hoparlör · analog VU'],
- ['aurora','4 · Aurora / Ultra-Modern','#0d2428',['#15383e','#53e0db','#a471b5'],'Sol üst oynatıcı · tam geniş kart ızgarası'],
- ['metal','5 · Industrial Metal','#181a1d',['#383c42','#f19a4f','#79dbe7'],'Mekanik menü · dairesel ekran · sağ panel'],
- ['night','Gece mavisi','#0b1426',['#14213a','#f0c27f','#86c7ee'],'Önceki görünüm'],
- ['dark','Orijinal koyu','#070a12',['#111827','#ffb020','#36e4ff'],'Önceki görünüm'],
- ['light','Açık','#edf2f8',['#edf2f8','#b96300','#006d88'],'Aydınlık görünüm'],
- ['hero','6 · Amoled Siyah & Elektrik Kobalt','#000000',['#05070b','#2f6bff','#7a5cff'],'Sol menü · kahraman oynatıcı · kobalt dalga · kanal kartları'],
- ['crimson','7 · Koyu Kızıl & Antrasit','#12080a',['#1a0c0f','#e33445','#ff9aa1'],'Kızıl şerit · kızıl dalga · favori kartları'],
- ['slate','8 · Arduvaz Mavi & Bakır','#0f1724',['#16202d','#d89a63','#e9bd93'],'Bakır halka · sıcak dalga · kanal kartları'],
- ['mono','9 · Grafit & Buz Beyazı','#191b1e',['#212428','#eef4fb','#9fb0c0'],'Tek renk · buz beyazı dalga · sade kartlar'],
- ['obsidian','10 · Obsidyen & Şampanya','#050506',['#0b0c0f','#d6b57a','#f3e3bf'],'Altın ince çizgi · serif başlık · zarif kartlar'],
- ['fblue','14 · Neon Mavi Radyo','#040a16',['#071226','#27a8ff','#6fe0ff'],'Neon mavi çerçeve · parlayan mikrofon · radyo listesi'],
- ['rainbow','19 · Neon Gökkuşağı','#070d1a',['#22d3ee','#7b5cff','#ff4fd8','#ff9f43'],'Renkli gradyan çerçeve · gökkuşağı dalga · neon radyo listesi'],
- ['neonwave','20 · Neon Dalga','#050816',['#0a1024','#ff5fa8','#38dfff','#ffc247'],'Camgöbeği→mor→pembe çerçeve · mikrofon · radyo listesi · alt çubuk'],
- ['fblue2','21 · Ford Gece Mavisi','#050b18',['#0a1526','#3fd8ff','#ff4fa3'],'Dünya küresi · neon camgöbeği · Ford'],
- ['fcarbon','22 · Ford Karbon Kırmızı','#0b0b0d',['#141417','#e11d2e','#ffcf6b'],'Karbon doku · kırmızı · kadran'],
- ['fsynth','23 · Ford Synthwave','#1a0b2e',['#241038','#ff2d95','#22d3ee'],'Gün batımı · kaset · neon ızgara'],
- ['faether','24 · Ford Aurora','#070d17',['#0a1526','#7b5cff','#ff4fa3'],'Geniş dalga · erik-mor çerçeve'],
- ['fholo','25 · Ford Hologram','#04101e',['#0a1a30','#22d3ee','#7c4dff'],'Mavi hologram · küre · kesik köşe'],
- ['fglass','26 · Ford Buz Cam','#0c1a1d',['#12282c','#7ef0d0','#a9e8ff'],'Cam yuva · nane ışığı · küre'],
- ['fcyber','27 · Ford Cyber','#070512',['#110a24','#ff2bd6','#22d3ee'],'Neon pembe · hex çerçeve'],
- ['fwhite','28 · Ford Açık Cam','#e9edf2',['#f7f9fc','#465a75','#8fa6bd'],'Aydınlık likit cam · gümüş'],
- ['fretro','29 · Ford Retro Kaset','#1b0f2b',['#2a1440','#ff8a3d','#ffd166'],'Retro kaset · turuncu gün batımı']
+ ['aurora','3 · Aurora / Ultra-Modern','#0d2428',['#15383e','#53e0db','#a471b5'],'Sol üst oynatıcı · tam geniş kart ızgarası'],
+ ['metal','4 · Industrial Metal','#181a1d',['#383c42','#f19a4f','#79dbe7'],'Mekanik menü · dairesel ekran · sağ panel'],
+ ['night','5 · Gece mavisi','#0b1426',['#14213a','#f0c27f','#86c7ee'],'Önceki görünüm'],
+ ['dark','6 · Orijinal koyu','#070a12',['#111827','#ffb020','#36e4ff'],'Önceki görünüm'],
+ ['retro','7 · Studio Retro & Analog','#302117',['#6c4d36','#edcf93','#83dfc8'],'Kaset · ahşap konsol · hoparlör · analog VU']
 ];
 const FORD_IDS=['fblue2','fcarbon','fsynth','faether','fholo','fglass','fcyber','fwhite','fretro'];
 function applyTheme(n,say){
@@ -2240,8 +2231,9 @@ THEMES.forEach(t=>{
  const desc=document.createElement('span');desc.className='theme-desc';desc.textContent=t[4];btn.append(desc);
  btn.addEventListener('click',()=>{applyTheme(t[0],true);$('#themeModal').classList.remove('show');$('#theme').focus();});themeGrid.append(btn);
 });
-const THEME_ALIAS={emerald:'obsidian',porcelain:'obsidian',indigo:'obsidian',fviolet:'fblue',fgreen:'fblue',fgold:'fblue',fsunset:'fblue'};
-{const saved=LS.get('halil_tv_theme')||'glass';applyTheme(THEMES.some(t=>t[0]===saved)?saved:(THEME_ALIAS[saved]||'glass'));}LS.set('halil_tv_visual34','1');
+const THEME_ALIAS={};
+{const saved=LS.get('halil_tv_theme')||'glass';
+if(!THEMES.some(t=>t[0]===saved)){LS.set('halil_tv_theme','glass');applyTheme('glass');}else{applyTheme(THEME_ALIAS[saved]||saved);}}LS.set('halil_tv_visual34','1');
 $('#theme').onclick=()=>{$('#themeModal').classList.add('show');const selected=themeGrid.querySelector('[aria-pressed=true]');if(selected)selected.focus();};
 function closeTheme(){ $('#themeModal').classList.remove('show');$('#theme').focus();}
 $('#themeClose').onclick=closeTheme;$('#themeModal').addEventListener('click',e=>{if(e.target===$('#themeModal'))closeTheme();});
@@ -2609,7 +2601,7 @@ function applyUpdate(force){
 const updSet = $('#updSet');
 $('#updBtn').onclick = () => {
   $('#updUrl').value = UPD.url; $('#o_logos').checked = OPT.logos; $('#o_ms').checked = OPT.ms; $('#u_check').checked = UPD.check; $('#u_apply').checked = UPD.apply;
-  const builtinVersion = '2026.11.27.44';
+  const builtinVersion = '2026.11.27.46';
   $('#updRemove').textContent = '↺ Yerleşik sürümü yükle (' + builtinVersion + ')';
   $('#updInfo').textContent = 'Yerleşik sürüm: ' + builtinVersion + ' · Sürüm: ' + APP_VERSION + ' · kaynak: ' + srcLabel() + (UPD.last ? ' · son kontrol: ' + new Date(UPD.last).toLocaleString('tr-TR') : '');
   updMsg(pendUpd ? '⬇ Yeni sürüm hazır: ' + pendUpd.ver : ''); $('#updGo').disabled = !pendUpd; updSet.classList.add('show'); kbT = $('#updUrl');
@@ -2650,9 +2642,9 @@ $('#updateResultInstall').onclick = () => { $('#updateResultModal').classList.re
 $('#updGo').onclick = () => applyUpdate(true);
 $('#updGo2').onclick = () => applyUpdate(true); $('#updX').onclick = () => { $('#updbar').hidden = true; };
 $('#updRemove').onclick = async () => {
-  $('#updRemove').disabled = true; setProg(null, 'Yerleşik sürüm 2026.11.27.44 indiriliyor…', true);
+  $('#updRemove').disabled = true; setProg(null, 'Yerleşik sürüm 2026.11.27.46 indiriliyor…', true);
   try {
-    const target = new URL('yerlesik.html', location.href); target.searchParams.set('v', '2026.11.27.44');
+    const target = new URL('yerlesik.html', location.href); target.searchParams.set('v', '2026.11.27.46');
     const response = await fetch(target.href, {cache:'no-store'});
     if (!response.ok) throw new Error('Yerleşik dosya bulunamadı (HTTP ' + response.status + '). Üç dosyayı birlikte yükleyin.');
     let html = '', got = 0; const total = +response.headers.get('content-length') || 0;
@@ -2663,7 +2655,7 @@ $('#updRemove').onclick = async () => {
       } html += decoder.decode();
     } else html = await response.text();
     const version = (html.match(/<meta name="app-version" content="([^"]+)"/) || [])[1];
-    if (version !== '2026.11.27.44' || !html.includes('window.__ready = true')) throw new Error('Yerleşik dosyanın sürümü 2026.11.27.44 değil. Paketteki yerlesik.html dosyasını yükleyin.');
+    if (version !== '2026.11.27.46' || !html.includes('window.__ready = true')) throw new Error('Yerleşik dosyanın sürümü 2026.11.27.46 değil. Paketteki yerlesik.html dosyasını yükleyin.');
     ['halil_tv_app_html', 'halil_tv_app_ver', 'halil_tv_booting'].forEach(k => localStorage.removeItem(k));
     sessionStorage.removeItem('halil_tv_bootdone'); sessionStorage.setItem('halil_tv_install_target', version);
     const o = JSON.parse(LS.get('halil_tv_upd') || '{}'); o.apply = false; LS.set('halil_tv_upd', JSON.stringify(o));
@@ -2903,6 +2895,26 @@ updAuto();
   }
   function save(){ try { LS.set('halil_tv_view', JSON.stringify(cur)); } catch(e){} }
   apply();
+  const pinOn = document.getElementById('pinOn');
+  const pinSet = document.getElementById('pinSet');
+  const pinMsg = document.getElementById('pinMsg');
+  if (pinOn) pinOn.checked = (LS.get('halil_tv_pin_on') === '1');
+  const ps = document.getElementById('pinSave');
+  if (ps) ps.addEventListener('click', () => {
+    const v = (pinSet.value || '').trim();
+    if (!/^[0-9]{4}$/.test(v)) { if (pinMsg) pinMsg.textContent = 'PIN 4 haneli sayı olmalı (ör. 1234).'; return; }
+    window.pinSet(v, pinOn.checked);
+    if (pinMsg) pinMsg.textContent = 'PIN kaydedildi. ' + (pinOn.checked ? 'Program açılışta kilitli açılacak.' : 'Kilit açık; istersen yukarıdaki kutuyu işaretle.');
+    pinSet.value = '';
+    if (window.toast) toast('PIN kaydedildi');
+  });
+  const po = document.getElementById('pinOff');
+  if (po) po.addEventListener('click', () => {
+    window.pinSet('', false);
+    if (pinOn) pinOn.checked = false;
+    if (pinMsg) pinMsg.textContent = 'PIN kilidi kaldırıldı.';
+    if (window.toast) toast('PIN kilidi kaldırıldı');
+  });
   const bind = (id, key) => { const e = document.getElementById('v_' + id); if (!e) return;
     e.addEventListener('input', () => { cur[key] = +e.value; apply(); });
     e.addEventListener('change', () => { save(); if (window.toast) toast('Ayarlama kaydedildi'); });
@@ -2910,6 +2922,89 @@ updAuto();
   bind('list', 'list'); bind('btn', 'btn'); bind('row', 'row'); bind('date', 'date');
   const r = document.getElementById('vReset');
   if (r) r.addEventListener('click', () => { cur = Object.assign({}, DEF); apply(); save(); if (window.toast) toast('Ayarlama sıfırlandı'); });
+})();
+</script>
+
+<div class="modal" id="histModal"><div class="box"><h2>🕒 İzleme ve dinleme geçmişi</h2><p class="note">Son açtığınız TV, radyo ve müzik kayıtları. Bir satıra dokununca yeniden açılır.</p><div class="list" id="histList" style="max-height:52vh;overflow:auto"></div><button type="button" class="btn gray" id="histClear">Geçmişi temizle</button><button type="button" class="btn gray" id="histClose">Kapat</button></div></div>
+<div class="modal" id="pinGate" style="z-index:80"><div class="box" role="dialog" aria-modal="true" aria-labelledby="pinGateTitle"><h2 id="pinGateTitle">🔒 Ebeveyn kilidi</h2><p class="note">Program kilitli. Devam etmek için 4 haneli PIN'i girin.</p><div class="urlrow"><input id="pinGateInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" style="flex:1;min-width:0"><button type="button" class="btn" id="pinGateGo" style="width:auto;margin:0;padding:0 18px">Aç</button></div><div class="note" id="pinGateMsg">PIN'i unuttuysanız tarayıcı verilerini temizleyerek sıfırlayabilirsiniz.</div></div></div>
+<script>
+(function(){
+  const HIST_KEY = 'halil_tv_hist';
+  let HIST = [];
+  try { HIST = JSON.parse(LS.get(HIST_KEY) || '[]') || []; } catch(e){ HIST = []; }
+  window.histAdd = function(it){
+    if (!it || !it.id) return;
+    const rec = { id: it.id, name: it.name, sub: it.sub, type: it.type, img: it.img, ab: it.ab, src: it.src, url: it.url, t: Date.now() };
+    HIST = HIST.filter(h => h.id !== rec.id);
+    HIST.unshift(rec);
+    if (HIST.length > 80) HIST.length = 80;
+    try { LS.set(HIST_KEY, JSON.stringify(HIST)); } catch(e){}
+  };
+  const histModal = document.getElementById('histModal');
+  function histRender(){
+    const L = document.getElementById('histList');
+    if (!L) return;
+    if (!HIST.length) { L.innerHTML = '<div class="empty">Henüz geçmiş yok. Bir kanal açtığınızda burada listelenir.</div>'; return; }
+    L.innerHTML = HIST.map((h, i) => {
+      const ty = (typeof TYPE !== 'undefined' && TYPE[h.type]) ? TYPE[h.type] : { c: '#334155', ico: '📺' };
+      const when = new Date(h.t).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const art = h.img ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(h.img) + '">' : esc(h.ab || ty.ico);
+      return '<div class="row" data-i="' + i + '"><div class="av" style="background:' + ty.c + '">' + art + '</div><div class="ri" data-a="play"><div class="rn">' + esc(h.name || '') + '</div><div class="rs">' + ty.ico + ' ' + esc(h.sub || '') + ' · ' + when + '</div></div><div class="rb"><button type="button" class="d" data-a="rm" title="Geçmişten çıkar">✕</button></div></div>';
+    }).join('');
+  }
+  const hb = document.getElementById('histBtn');
+  if (hb) hb.addEventListener('click', () => { histRender(); histModal.classList.add('show'); });
+  const hc = document.getElementById('histClose');
+  if (hc) hc.addEventListener('click', () => histModal.classList.remove('show'));
+  const hcl = document.getElementById('histClear');
+  let clearArm = 0;
+  if (hcl) hcl.addEventListener('click', () => {
+    if (!HIST.length) return;
+    if (Date.now() - clearArm > 3500) {
+      clearArm = Date.now();
+      hcl.textContent = 'Emin misiniz? Tekrar dokunun';
+      setTimeout(() => { if (hcl) hcl.textContent = 'Geçmişi temizle'; }, 3600);
+      return;
+    }
+    clearArm = 0; hcl.textContent = 'Geçmişi temizle';
+    HIST = []; try { LS.set(HIST_KEY, '[]'); } catch(e){}
+    histRender(); if (window.toast) toast('Geçmiş temizlendi');
+  });
+  const hl = document.getElementById('histList');
+  if (hl) hl.addEventListener('click', e => {
+    const row = e.target.closest('.row'); if (!row) return;
+    const i = +row.dataset.i, h = HIST[i]; if (!h) return;
+    if (e.target.closest('[data-a="rm"]')) { HIST.splice(i, 1); try { LS.set(HIST_KEY, JSON.stringify(HIST)); } catch(err){} histRender(); return; }
+    histModal.classList.remove('show');
+    const it = Object.assign({}, h); delete it.t;
+    try { playItem(it, [it], 0); } catch(err) { if (window.toast) toast('Kanal yeniden açılamadı'); }
+  });
+  histModal.addEventListener('click', e => { if (e.target === histModal) histModal.classList.remove('show'); });
+
+  /* ---- Ebeveyn PIN kilidi ---- */
+  const PIN_KEY = 'halil_tv_pin', PIN_ON = 'halil_tv_pin_on';
+  const pinHash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const gate = document.getElementById('pinGate');
+  const gateInput = document.getElementById('pinGateInput');
+  const gateMsg = document.getElementById('pinGateMsg');
+  function lockActive(){ return LS.get(PIN_ON) === '1' && !!LS.get(PIN_KEY); }
+  function showGate(){ if (!gate) return; gate.classList.add('show'); setTimeout(() => { try { gateInput.focus(); } catch(e){} }, 200); }
+  function openProgram(){ gate.classList.remove('show'); if (gateMsg) gateMsg.textContent = ''; }
+  if (lockActive()) showGate();
+  const tryPin = () => {
+    const v = (gateInput.value || '').trim();
+    if (v.length !== 4) { gateMsg.textContent = 'PIN 4 haneli olmalı.'; return; }
+    if (pinHash(v) === LS.get(PIN_KEY)) { if (window.toast) toast('Kilidi açıldı'); openProgram(); }
+    else { gateMsg.textContent = 'PIN yanlış. Yeniden deneyin.'; gateInput.value = ''; gateInput.focus(); }
+  };
+  const pg = document.getElementById('pinGateGo');
+  if (pg) pg.addEventListener('click', tryPin);
+  if (gateInput) gateInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tryPin(); } });
+  window.pinLockActive = lockActive;
+  window.pinSet = function(pin, on){
+    if (pin) { LS.set(PIN_KEY, pinHash(pin)); } else { try { localStorage.removeItem(PIN_KEY); } catch(e){} }
+    LS.set(PIN_ON, on ? '1' : '0');
+  };
 })();
 </script>
 </body>
