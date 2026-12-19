@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1426">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
-<meta name="app-version" content="2026.11.27.46">
+<meta name="app-version" content="2026.11.27.48">
 <script>
 // Kendini güncelleme: kayıtlı (indirilmiş) sürüm bu dosyadakinden yeniyse onu çalıştırır; açılmazsa 9 sn sonra eski sürüme döner.
 (function(){
@@ -1315,6 +1315,15 @@ html[data-theme=fwhite] .heart.on{color:#c2456e}
 @media(max-width:650px){.concept-transport .seekrow{order:1}.concept-transport .controls{order:2}.concept-transport .vol{order:3}}
 </style>
 <style id="v44css">
+#repModal.show{align-items:flex-start;padding-top:54px}
+#repModal .box{max-height:calc(100vh - 104px);overflow:auto}
+#repStat{color:var(--a);font-weight:800;margin-top:8px;font-family:inherit!important;font-size:13.5px!important;white-space:normal!important}
+#repModal .box{padding-bottom:16px}
+#repOut{max-height:20vh!important}
+#repModal .btn{padding:12px;margin-top:8px}
+.box input[type=checkbox],.tg input[type=checkbox]{appearance:none;-webkit-appearance:none;width:21px;height:21px;min-width:21px;border:2px solid var(--ln);border-radius:6px;background:color-mix(in srgb,var(--tx) 6%,transparent);position:relative;flex:0 0 auto;cursor:pointer;margin:0}
+.box input[type=checkbox]:checked,.tg input[type=checkbox]:checked{background:var(--a);border-color:var(--a)}
+.box input[type=checkbox]:checked::after,.tg input[type=checkbox]:checked::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:900;color:#05121b}
 :root{--fs-list:1;--fs-btn:1;--row-h:1;--fs-date:1}
 .status{font-size:calc(14.5px*var(--fs-btn,1))!important}
 .sec{font-size:calc(13px*var(--fs-btn,1))!important}
@@ -1471,6 +1480,13 @@ html[data-theme=fwhite] .gl2{background:#0d213714}
   <div class="rg"><span>Yayın tamponu</span><select id="bufferMode"><option value="20">20 sn · düşük bellek</option><option value="40">40 sn · dengeli</option><option value="60">60 sn · dalgalı bağlantı</option></select></div><div class="note">Tampon süreleri hedef değerdir; kaynak yayının sağladığı veriyle sınırlıdır. Değişiklik sonraki yayın açılışında uygulanır.</div><button type="button" class="btn gray" id="favExport">⬇ Favorileri yedekle</button><label>Favori yedeği yükle<input type="file" id="favImport" accept="application/json,.json"></label>
    <div class="rg"><span>Yazı boyutu</span><input type="range" id="o_zoom" min="85" max="140" step="5" value="100"><b id="o_zoom_v">100 %</b></div>
   <div class="note">Liste, oynatıcı ve düğme yazıları büyür/küçülür. Telefonda 115–130 % rahat okunur.</div>
+  <div class="sh2">🛠 DESTEK VE HATA BİLDİRİMİ</div>
+  <div class="urlrow"><input id="supCode" type="text" readonly placeholder="Destek kodu"><button type="button" class="btn gray" id="supCopy" style="width:auto;margin:0;padding:0 14px">Kopyala</button></div>
+  <div class="urlrow"><input id="repUrl" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Rapor adresi (https://...) — boş bırakılabilir"><button type="button" class="btn gray" id="repSave" style="width:auto;margin:0;padding:0 14px">Kaydet</button></div>
+  <label class="tg"><input type="checkbox" id="repAuto"> Hata olunca raporu otomatik gönder</label>
+  <button type="button" class="btn gray" id="repOpen">📝 Destek raporu oluştur</button>
+  <button type="button" class="btn gray" id="errList">🐞 Son hataları gör</button>
+  <div class="note" id="repMsg">Destek kodu, sizinle programı eşleştirmek için kullanılır. Rapor adresi boşsa hiçbir yere gönderilmez; "Kopyala" ile metni bana iletebilirsiniz.</div>
   <div class="sh2">AYARLAMA · İNCE AYAR</div>
   <div class="rg"><span>Liste yazısı</span><input type="range" id="v_list" min="90" max="160" step="5" value="100"><b id="v_list_v">100 %</b></div>
   <div class="rg"><span>Düğme yazısı</span><input type="range" id="v_btn" min="90" max="160" step="5" value="100"><b id="v_btn_v">100 %</b></div>
@@ -1488,7 +1504,7 @@ html[data-theme=fwhite] .gl2{background:#0d213714}
   <button type="button" class="btn" id="updSave">Kaydet</button>
   <button type="button" class="btn gray" id="updCheck">🔍 Şimdi kontrol et</button>
   <button type="button" class="btn" id="updGo" disabled>⬇ Yeni sürümü yükle</button>
-  <button type="button" class="btn gray" id="updRemove">↺ Yerleşik sürümü yükle (2026.11.27.46)</button>
+  <button type="button" class="btn gray" id="updRemove">↺ Yerleşik sürümü yükle (2026.11.27.48)</button>
   <button type="button" class="btn gray" id="updClose">Kapat</button>
  </div>
 </div>
@@ -2601,7 +2617,7 @@ function applyUpdate(force){
 const updSet = $('#updSet');
 $('#updBtn').onclick = () => {
   $('#updUrl').value = UPD.url; $('#o_logos').checked = OPT.logos; $('#o_ms').checked = OPT.ms; $('#u_check').checked = UPD.check; $('#u_apply').checked = UPD.apply;
-  const builtinVersion = '2026.11.27.46';
+  const builtinVersion = '2026.11.27.48';
   $('#updRemove').textContent = '↺ Yerleşik sürümü yükle (' + builtinVersion + ')';
   $('#updInfo').textContent = 'Yerleşik sürüm: ' + builtinVersion + ' · Sürüm: ' + APP_VERSION + ' · kaynak: ' + srcLabel() + (UPD.last ? ' · son kontrol: ' + new Date(UPD.last).toLocaleString('tr-TR') : '');
   updMsg(pendUpd ? '⬇ Yeni sürüm hazır: ' + pendUpd.ver : ''); $('#updGo').disabled = !pendUpd; updSet.classList.add('show'); kbT = $('#updUrl');
@@ -2642,9 +2658,9 @@ $('#updateResultInstall').onclick = () => { $('#updateResultModal').classList.re
 $('#updGo').onclick = () => applyUpdate(true);
 $('#updGo2').onclick = () => applyUpdate(true); $('#updX').onclick = () => { $('#updbar').hidden = true; };
 $('#updRemove').onclick = async () => {
-  $('#updRemove').disabled = true; setProg(null, 'Yerleşik sürüm 2026.11.27.46 indiriliyor…', true);
+  $('#updRemove').disabled = true; setProg(null, 'Yerleşik sürüm 2026.11.27.48 indiriliyor…', true);
   try {
-    const target = new URL('yerlesik.html', location.href); target.searchParams.set('v', '2026.11.27.46');
+    const target = new URL('yerlesik.html', location.href); target.searchParams.set('v', '2026.11.27.48');
     const response = await fetch(target.href, {cache:'no-store'});
     if (!response.ok) throw new Error('Yerleşik dosya bulunamadı (HTTP ' + response.status + '). Üç dosyayı birlikte yükleyin.');
     let html = '', got = 0; const total = +response.headers.get('content-length') || 0;
@@ -2655,7 +2671,7 @@ $('#updRemove').onclick = async () => {
       } html += decoder.decode();
     } else html = await response.text();
     const version = (html.match(/<meta name="app-version" content="([^"]+)"/) || [])[1];
-    if (version !== '2026.11.27.46' || !html.includes('window.__ready = true')) throw new Error('Yerleşik dosyanın sürümü 2026.11.27.46 değil. Paketteki yerlesik.html dosyasını yükleyin.');
+    if (version !== '2026.11.27.48' || !html.includes('window.__ready = true')) throw new Error('Yerleşik dosyanın sürümü 2026.11.27.48 değil. Paketteki yerlesik.html dosyasını yükleyin.');
     ['halil_tv_app_html', 'halil_tv_app_ver', 'halil_tv_booting'].forEach(k => localStorage.removeItem(k));
     sessionStorage.removeItem('halil_tv_bootdone'); sessionStorage.setItem('halil_tv_install_target', version);
     const o = JSON.parse(LS.get('halil_tv_upd') || '{}'); o.apply = false; LS.set('halil_tv_upd', JSON.stringify(o));
@@ -3005,6 +3021,138 @@ updAuto();
     if (pin) { LS.set(PIN_KEY, pinHash(pin)); } else { try { localStorage.removeItem(PIN_KEY); } catch(e){} }
     LS.set(PIN_ON, on ? '1' : '0');
   };
+})();
+</script>
+
+<div class="modal" id="repModal"><div class="box"><h2>📝 Destek raporu</h2><p class="note">Rapor, destek kodunuz ve sürüm bilgisiyle birlikte hazırlanır. Adres tanımlıysa gönderilir, değilse kopyalayıp iletebilirsiniz.</p><label>Kısa açıklama (ne oldu?)</label><textarea id="repNote" rows="3" placeholder="Ör. akşam TRT 1 açılmadı, ekran siyah kaldı"></textarea><label class="tg"><input type="checkbox" id="repNames"> Son açtığım kanal adları da eklensin</label><div class="note" id="repOut" style="white-space:pre-wrap;max-height:28vh;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:12px"></div><div class="note" id="repStat"></div><button type="button" class="btn" id="repSend">⬆ Gönder</button><button type="button" class="btn gray" id="repShare">📤 Paylaş (WhatsApp / Telegram)</button><button type="button" class="btn gray" id="repCopy2">📋 Kopyala</button><button type="button" class="btn gray" id="repClose">Kapat</button></div></div>
+<div class="modal" id="errModal"><div class="box"><h2>🐞 Son hatalar</h2><p class="note">Programın kaydettiği son olaylar. Bir satıra dokununca metni kopyalar.</p><div class="list" id="errBody" style="max-height:52vh;overflow:auto"></div><button type="button" class="btn gray" id="errClear">Kayıtları temizle</button><button type="button" class="btn gray" id="errClose">Kapat</button></div></div>
+<script>
+(function(){
+  const CODE_KEY = 'halil_tv_supcode', URL_KEY = 'halil_tv_repurl', AUTO_KEY = 'halil_tv_repauto', ERR_KEY = 'halil_tv_errlog';
+  const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = LS.get(CODE_KEY);
+  if (!code || code.length < 6) { code = ''; for (let i = 0; i < 6; i++) code += AB[Math.floor(Math.random() * AB.length)]; try { LS.set(CODE_KEY, code); } catch(e){} }
+  let ERR = [];
+  try { ERR = JSON.parse(LS.get(ERR_KEY) || '[]') || []; } catch(e){ ERR = []; }
+  window.supCode = code;
+
+  function saveErr(){ try { LS.set(ERR_KEY, JSON.stringify(ERR.slice(0, 40))); } catch(e){} }
+  function errPush(msg, src){
+    const m = String(msg || '').slice(0, 220);
+    if (!m) return;
+    ERR.unshift({ t: Date.now(), m: m, s: String(src || '').slice(0, 90) });
+    if (ERR.length > 40) ERR.length = 40;
+    saveErr();
+    if (LS.get(AUTO_KEY) === '1' && LS.get(URL_KEY)) sendReport({ auto: true, note: '', names: false });
+  }
+  window.addEventListener('error', e => { if (e && e.message) errPush(e.message, (e.filename || '') + ':' + (e.lineno || '')); });
+  window.addEventListener('unhandledrejection', e => { const r = e && e.reason; errPush(r && (r.message || r), 'promise'); });
+
+  const el = id => document.getElementById(id);
+  if (el('supCode')) el('supCode').value = code;
+  if (el('repUrl')) el('repUrl').value = LS.get(URL_KEY) || '';
+  if (el('repAuto')) el('repAuto').checked = LS.get(AUTO_KEY) === '1';
+  function saveRep(){
+    try { LS.set(URL_KEY, (el('repUrl').value || '').trim()); LS.set(AUTO_KEY, el('repAuto').checked ? '1' : '0'); } catch(e){}
+    if (el('repMsg')) el('repMsg').textContent = el('repAuto').checked && !(el('repUrl').value || '').trim() ? 'Otomatik gönderim için rapor adresi gerekli.' : 'Kaydedildi.';
+  }
+  if (el('repUrl')) el('repUrl').addEventListener('change', saveRep);
+  if (el('repAuto')) el('repAuto').addEventListener('change', saveRep);
+  function legacyCopy(t){ try { const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly',''); a.style.position='fixed'; a.style.opacity='0'; document.body.append(a); a.select(); a.setSelectionRange(0, t.length); document.execCommand('copy'); a.remove(); if (window.toast) toast('Kopyalandı'); return true; } catch(e){ return false; } }
+  function copyText(t){ try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(() => { if (window.toast) toast('Kopyalandı'); }).catch(() => legacyCopy(t)); return true; } } catch(e){} return legacyCopy(t); }
+
+  if (el('supCopy')) el('supCopy').addEventListener('click', () => copyText('Destek kodu: ' + code));
+  if (el('repSave')) el('repSave').addEventListener('click', () => { saveRep(); if (window.toast) toast('Rapor adresi kaydedildi'); });
+
+  function appVer(){ try { return window.APP_VERSION || (document.querySelector('meta[name=app-version]') || {}).content || ''; } catch(e){ return ''; } }
+  function now(){ return new Date().toLocaleString('tr-TR'); }
+  function buildReport(opt){
+    const names = opt && opt.names;
+    const L = [];
+    L.push('CANLI TV PRO \u2014 destek raporu');
+    L.push('Kod      : ' + code);
+    L.push('S\u00fcr\u00fcm   : ' + appVer());
+    L.push('Tarih    : ' + now());
+    L.push('Tema     : ' + (document.documentElement.getAttribute('data-theme') || ''));
+    L.push('Ekran    : ' + innerWidth + 'x' + innerHeight + ' dpr ' + (window.devicePixelRatio || 1));
+    L.push('\u00c7evrimi\u00e7i: ' + (navigator.onLine ? 'evet' : 'hay\u0131r'));
+    L.push('Cihaz    : ' + navigator.userAgent);
+    if (opt && opt.note) { L.push(''); L.push('A\u00e7\u0131klama: ' + opt.note); }
+    if (names) { try { const h = JSON.parse(localStorage.getItem('halil_tv_hist') || '[]'); L.push(''); L.push('Son kanallar: ' + h.slice(0, 5).map(x => x.name).join(' | ')); } catch(e){} }
+    L.push(''); L.push('Son hatalar (' + ERR.length + '):');
+    if (!ERR.length) L.push('  yok');
+    ERR.slice(0, 8).forEach(x => L.push('  - ' + new Date(x.t).toLocaleString('tr-TR') + ' \u00b7 ' + x.m + (x.s ? ' (' + x.s + ')' : '')));
+    return L.join('\n');
+  }
+  function showReport(){
+    const txt = buildReport({ note: (el('repNote').value || '').trim(), names: el('repNames').checked });
+    if (el('repOut')) el('repOut').textContent = txt;
+    return txt;
+  }
+  async function sendReport(opt){
+    const url = (LS.get(URL_KEY) || '').trim();
+    const txt = (opt && opt.text) ? opt.text : showReport();
+    if (!url) { copyText(txt); if (el('repStat')) el('repStat').textContent = 'Rapor adresi yok: metin kopyaland\u0131, bana yap\u0131\u015ft\u0131rabilirsiniz.'; return false; }
+    if (el('repStat')) el('repStat').textContent = 'G\u00f6nderiliyor\u2026';
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ code: code, version: appVer(), ts: Date.now(), note: (opt && opt.note) || '', report: txt }) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (el('repStat')) el('repStat').textContent = '\u2705 G\u00f6nderildi. Kod: ' + code;
+      if (window.toast) toast('Rapor g\u00f6nderildi');
+      return true;
+    } catch(e) {
+      copyText(txt);
+      if (el('repStat')) el('repStat').textContent = 'G\u00f6nderilemedi (' + (e.message || e) + '). Metin kopyaland\u0131.';
+      return false;
+    }
+  }
+  window.sendReport = sendReport;
+
+  function shareReport(txt){
+    try {
+      if (navigator.share) {
+        navigator.share({ title: 'CANLI TV PRO destek raporu', text: txt }).catch(() => copyText(txt));
+        return;
+      }
+    } catch(e){}
+    copyText(txt);
+    if (el('repStat')) el('repStat').textContent = "Paylaşım yok: metin kopyalandı, WhatsApp/Telegram'a yapıştırın.";
+  }
+  window.openSupportReport = function(note){
+    try {
+      const eb = document.getElementById('errbar'); if (eb) eb.hidden = true;
+      el('repModal').classList.add('show');
+      el('repNote').value = note ? String(note).slice(0, 300) : '';
+      if (el('repStat')) el('repStat').textContent = '';
+      showReport();
+    } catch(e){}
+  };
+  const repShareBtn = el('repShare');
+  if (repShareBtn) repShareBtn.addEventListener('click', () => shareReport(showReport()));
+  const errRepBtn = document.getElementById('errRep');
+  if (errRepBtn) errRepBtn.addEventListener('click', () => {
+    const t = (document.getElementById('errtxt') || {}).textContent || '';
+    window.openSupportReport(t.replace(/^⚠\s*/, ''));
+  });
+
+  if (el('repOpen')) el('repOpen').addEventListener('click', () => { el('repModal').classList.add('show'); el('repNote').value = ''; if (el('repStat')) el('repStat').textContent = ''; showReport(); });
+  if (el('repClose')) el('repClose').addEventListener('click', () => el('repModal').classList.remove('show'));
+  if (el('repSend')) el('repSend').addEventListener('click', async () => { await sendReport({ note: (el('repNote').value || '').trim(), names: el('repNames').checked }); });
+  if (el('repCopy2')) el('repCopy2').addEventListener('click', () => { copyText(showReport()); });
+  if (el('repNames')) el('repNames').addEventListener('change', showReport);
+  if (el('repNote')) el('repNote').addEventListener('input', showReport);
+  if (el('repModal')) el('repModal').addEventListener('click', e => { if (e.target === el('repModal')) el('repModal').classList.remove('show'); });
+
+  function errRender(){
+    const b = el('errBody'); if (!b) return;
+    if (!ERR.length) { b.innerHTML = '<div class="empty">Kay\u0131tl\u0131 hata yok.</div>'; return; }
+    b.innerHTML = ERR.slice(0, 20).map((x, i) => '<div class="row" data-i="' + i + '" style="min-height:56px"><div class="av" style="background:#7f1d1d">\u26A0</div><div class="ri"><div class="rn" style="font-size:14px;white-space:normal">' + (window.esc ? esc(x.m) : x.m) + '</div><div class="rs">' + new Date(x.t).toLocaleString('tr-TR') + (x.s ? ' \u00b7 ' + (window.esc ? esc(x.s) : x.s) : '') + '</div></div></div>').join('');
+  }
+  if (el('errList')) el('errList').addEventListener('click', () => { errRender(); el('errModal').classList.add('show'); });
+  if (el('errClose')) el('errClose').addEventListener('click', () => el('errModal').classList.remove('show'));
+  if (el('errClear')) el('errClear').addEventListener('click', () => { ERR = []; saveErr(); errRender(); if (window.toast) toast('Hata kay\u0131tlar\u0131 silindi'); });
+  if (el('errBody')) el('errBody').addEventListener('click', e => { const r = e.target.closest('.row'); if (!r) return; copyText(JSON.stringify(ERR[+r.dataset.i])); });
+  if (el('errModal')) el('errModal').addEventListener('click', e => { if (e.target === el('errModal')) el('errModal').classList.remove('show'); });
 })();
 </script>
 </body>
