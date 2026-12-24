@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1426">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
-<meta name="app-version" content="2026.11.27.50">
+<meta name="app-version" content="2026.11.27.53">
 <script>
 // Kendini güncelleme: kayıtlı (indirilmiş) sürüm bu dosyadakinden yeniyse onu çalıştırır; açılmazsa 9 sn sonra eski sürüme döner.
 (function(){
@@ -1370,6 +1370,7 @@ html[data-theme=fwhite] .gl2{background:#0d213714}
 html[data-theme] .tv.full{position:fixed!important;inset:0!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;z-index:100!important;display:block!important;width:calc(100vw / var(--ui-zoom,1))!important;height:calc(100vh / var(--ui-zoom,1))!important;height:calc(100dvh / var(--ui-zoom,1))!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden!important}
 html[data-theme] .tv.full video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;background:#000}
 html[data-theme] .tv.full .fsui{position:absolute!important;inset:0!important}
+.morebtn{display:block;width:100%;margin:10px 0 6px;padding:14px 12px;font-size:16px;font-weight:800}
 </style>
 </head>
 <body>
@@ -1510,7 +1511,7 @@ html[data-theme] .tv.full .fsui{position:absolute!important;inset:0!important}
   <button type="button" class="btn" id="updSave">Kaydet</button>
   <button type="button" class="btn gray" id="updCheck">🔍 Şimdi kontrol et</button>
   <button type="button" class="btn" id="updGo" disabled>⬇ Yeni sürümü yükle</button>
-  <button type="button" class="btn gray" id="updRemove">↺ Yerleşik sürümü yükle (2026.11.27.50)</button>
+  <button type="button" class="btn gray" id="updRemove">↺ Yerleşik sürümü yükle (2026.11.27.53)</button>
   <button type="button" class="btn gray" id="updClose">Kapat</button>
  </div>
 </div>
@@ -1700,11 +1701,11 @@ async function getText(url, ms, tries){
     const tx = await r.text(); logEv('ağ', hostOf(url) + ' tamam ' + Math.round(performance.now() - t0) + 'ms ' + Math.round(tx.length / 1024) + 'KB'); return tx;
   } catch(e) {
     clearTimeout(t); logEv('ağ-hata', hostOf(url) + ' ' + errDetail(e) + ' ' + Math.round(performance.now() - t0) + 'ms');
-    if (tries > 0 && online && (!e.status || e.status >= 500 || e.status === 429)) { await new Promise(r => setTimeout(r, 700 * (3 - tries))); return getText(url, ms, tries - 1); }
+    if (tries > 0 && online && (!e.status || e.status >= 500 || e.status === 429)) { await new Promise(r => setTimeout(r, 500 * (3 - tries) + Math.floor(Math.random() * 400))); return getText(url, ms, tries - 1); }
     throw e;
   } finally { clearTimeout(t); }
 }
-const getJSON = async (url, ms) => JSON.parse(await getText(url, ms));
+const getJSON = async (url, ms, tries) => JSON.parse(await getText(url, ms, tries));
 
 /* ---- Saat, bağlantı ---- */
 const tick = () => { const n = new Date(); $('#clock').textContent = n.toTimeString().slice(0, 5); $('#date').textContent = n.toLocaleDateString('tr-TR'); };
@@ -1819,8 +1820,8 @@ async function iaPool(items, work, limit){
   await Promise.all(Array.from({length: Math.min(limit || 8, items.length)}, run));
   return out;
 }
-function iaDocQuery(q, kind, strict){
-  const base = '&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&fl%5B%5D=year&fl%5B%5D=language&fl%5B%5D=subject&fl%5B%5D=collection&fl%5B%5D=downloads&rows=100&page=1&output=json&sort%5B%5D=downloads+desc';
+function iaDocQuery(q, kind, strict, page){
+  const base = '&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&fl%5B%5D=year&fl%5B%5D=language&fl%5B%5D=subject&fl%5B%5D=collection&fl%5B%5D=downloads&rows=100&page=' + Math.max(1, +page || 1) + '&output=json&sort%5B%5D=downloads+desc';
   const tokens=q.replace(/[^0-9a-zA-ZçğıöşüÇĞİÖŞÜâîû\s-]/g,' ').split(/\s+/).filter(Boolean); const terms=tokens.map(t=>'\"'+t+'\"').join(' AND ');
   const text = kind === 'title' ? 'title:(' + terms + ')' : kind === 'creator' ? 'creator:(' + terms + ')' : '(' + terms + ')';
   const tr = strict ? ' AND (language:(turkish OR tur) OR subject:(türk OR turk OR türkiye OR turkey OR anadolu OR istanbul OR arabesk OR türkü OR halk) OR collection:(turkishmusic OR turkish_music) OR title:(türk OR turk))' : '';
@@ -1907,21 +1908,29 @@ async function ensureArtwork(items){
  if(todo.length)render();
 }
 
-async function sMusic(q){
-  if (!q) { const e = new Error('q'); e.needQuery = true; throw e; }
-  const safe = q.replace(/[()"~^:]/g, ' ').replace(/[ ]+/g, ' ').trim();
-  const strictUrls = [iaDocQuery(safe, 'title', true), iaDocQuery(safe, 'creator', true), iaDocQuery(safe, 'any', true)];
+async function sMusic(q, page, state, spec){
+  const pg = Math.max(1, +page || 1);
+  const safe = String(spec && spec.q || q || '').replace(/[()"~^:]/g, ' ').replace(/[ ]+/g, ' ').trim();
+  if (!safe) { const e = new Error('q'); e.needQuery = true; throw e; }
+  let strictUrls;
+  if (spec) {
+    const sp = spec.page || 1, st = spec.strict !== false;
+    strictUrls = spec.kind === 'all' ? [iaDocQuery(safe, 'title', st, sp), iaDocQuery(safe, 'creator', st, sp), iaDocQuery(safe, 'any', st, sp)] : [iaDocQuery(safe, spec.kind, st, sp)];
+  } else {
+    strictUrls = [iaDocQuery(safe, 'title', true, pg), iaDocQuery(safe, 'creator', true, pg), iaDocQuery(safe, 'any', true, pg)];
+  }
   const settled = await Promise.allSettled(strictUrls.map(u => getJSON(u, 15000)));
-  const docs = [], seen = new Set();
-  const addDocs = list => (list || []).forEach(d => { if (d && d.identifier && !seen.has(d.identifier) && iaLooksTurkish(d) && !/kimdir|biyografi|roportaj|podcast|haber bulteni/i.test(fold(iaText(d.title)))) { seen.add(d.identifier); docs.push(d); } });
+  const docs = [], seen = new Set(), used = state ? state.docs : null;
+  const addDocs = list => (list || []).forEach(d => { if (d && d.identifier && !seen.has(d.identifier) && !(used && used.has(d.identifier)) && iaLooksTurkish(d) && !/kimdir|biyografi|roportaj|podcast|haber bulteni/i.test(fold(iaText(d.title)))) { seen.add(d.identifier); docs.push(d); } });
   settled.forEach(r => { if (r.status === 'fulfilled') addDocs(r.value && r.value.response && r.value.response.docs); });
-  if (docs.length < 8) {   // Türkiye etiketli kayıt azsa geniş arama yapılır; yine Türkçe işaretli kayıtlar alınır
-    const loose = await Promise.allSettled([iaDocQuery(safe, 'any', false), iaDocQuery(safe, 'creator', false)].map(u => getJSON(u, 15000)));
+  if (!spec && docs.length < 8) {   // Türkiye etiketli kayıt azsa geniş arama yapılır; yine Türkçe işaretli kayıtlar alınır
+    const loose = await Promise.allSettled([iaDocQuery(safe, 'any', false, pg), iaDocQuery(safe, 'creator', false, pg)].map(u => getJSON(u, 15000)));
     loose.forEach(r => { if (r.status === 'fulfilled') addDocs(r.value && r.value.response && r.value.response.docs); });
   }
-  if (!docs.length) { const e = new Error('none'); e.none = true; throw e; }
+  if (!docs.length) { if (spec) return []; const e = new Error('none'); e.none = true; e.noMore = pg > 1; throw e; }
   docs.sort((a,b)=>Number(iaArtistFocus(b,safe))-Number(iaArtistFocus(a,safe))||Number(iaMatch(iaText(b.creator),safe))-Number(iaMatch(iaText(a.creator),safe))||(Number(b.downloads)||0)-(Number(a.downloads)||0));
-  const picks = docs.slice(0, 36);
+  const picks = docs.slice(0, spec ? 24 : (pg === 1 ? 36 : 30));
+  if (used) picks.forEach(d => used.add(d.identifier));
   const resolved = await iaPool(picks, async d => {
     const meta = await getJSON(IA_META + encodeURIComponent(d.identifier), 12000), files = iaFiles(meta); artworkCache.set(d.identifier,meta);
     if (!files.length) return [];
@@ -1942,7 +1951,9 @@ async function sMusic(q){
     return rows;
   }, !video.paused ? 2 : (LITE?3:5));
   const rows = resolved.flat().filter(Boolean);
-  const unique = iaDedupeRows(rows).slice(0,80);
+  let unique = iaDedupeRows(rows);
+  if (state) unique = unique.filter(r => { const k = iaSongIdentity(r); if (state.songs.has(k)) return false; state.songs.add(k); return true; });   // zaten listelenen şarkı tekrar gösterilmez
+  unique = spec ? unique.slice(0, 100) : (pg === 1 ? unique.slice(0, 80) : unique.slice(0, 120));
   unique.total = docs.length;
   return unique;
 }
@@ -1979,14 +1990,19 @@ const CAT_TR = {movies:'Sinema', series:'Dizi', news:'Haber', sports:'Spor', mus
 const MOVIE_RX = /sinema|film|movie|cinema|yesilcam|dizi/;
 async function loadTR(){
   if (trList) return trList;
-  let txt;
-  try { txt = await getText('https://iptv-org.github.io/iptv/countries/tr.m3u', 12000, 0); }
-  catch(e) { txt = await getText('https://raw.githubusercontent.com/iptv-org/iptv/master/streams/tr.m3u', 15000); }
+  let txt, err;
+  for (const u of ['https://iptv-org.github.io/iptv/countries/tr.m3u', 'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/tr.m3u', 'https://cdn.jsdelivr.net/gh/iptv-org/iptv@master/streams/tr.m3u']) {
+    try { txt = await getText(u, 12000, 1); break; } catch(e) { err = e; }
+  }
+  if (!txt) throw err || new Error('kanal listesi alınamadı');
   return trList = mergeTV(parseM3U(txt));
 }
 async function loadCat(cat){
   if (catCache[cat]) return catCache[cat];
-  const txt = await getText('https://iptv-org.github.io/iptv/categories/' + cat + '.m3u', 8000, 0);
+  const url = 'https://iptv-org.github.io/iptv/categories/' + cat + '.m3u';
+  let txt, err;
+  for (let k = 0; k < 2 && !txt; k++) { try { txt = await getText(url, 9000, 1); } catch(e) { err = e; } }
+  if (!txt) throw err;
   return catCache[cat] = parseM3U(txt, cat).filter(c => /\.tr(@|$)/i.test(c.tid));   // yalnızca Türkiye kanalları
 }
 function tvFilter(map, toks, pre, lab, lim){
@@ -2037,8 +2053,8 @@ async function sList(q){
   const map = await loadMy(), toks = fold(q).split(' ').filter(Boolean);
   return tvFilter(map, toks, 'my_', 'Listem', 200);
 }
-const RB = ['https://de1.api.radio-browser.info', 'https://de2.api.radio-browser.info', 'https://nl1.api.radio-browser.info', 'https://at1.api.radio-browser.info'];
-async function rb(path){ let err; for (const b of RB) { try { return await getJSON(b + path, 8000); } catch(e){ err = e; } } throw err; }
+const RB = ['https://de1.api.radio-browser.info', 'https://de2.api.radio-browser.info', 'https://nl1.api.radio-browser.info', 'https://at1.api.radio-browser.info', 'https://all.api.radio-browser.info'];
+async function rb(path){ let err; const st = Math.floor(Math.random() * RB.length); for (let k = 0; k < RB.length; k++) { const b = RB[(st + k) % RB.length]; try { return await getJSON(b + path, 8000, 1); } catch(e){ err = e; } } throw err; }
 const CODEC_MIME = {MP3:'audio/mpeg', AAC:'audio/aac', 'AAC+':'audio/aac', OGG:'audio/ogg', FLAC:'audio/flac'};
 function stationScore(u, s){
   let x; try { x = new URL(u); } catch(e) { return -9; }
@@ -2075,21 +2091,76 @@ async function sRadio(q, partial){
   if (!out.length && !all && got.every(x => x.status === 'rejected')) throw got[0].reason;
   return byScore().slice(0, lim);
 }
+let mState = null, mPageNum = 0, mNoMore = false, mMoreBusy = false;
+function mVariants(safe){
+  const v = [], toks = safe.split(' ').filter(t => t.length >= 3);
+  v.push({ q: safe, kind: 'any', strict: true, page: 2 });
+  v.push({ q: safe, kind: 'any', strict: true, page: 3 });
+  for (const pg of [1, 2, 3, 4, 5]) v.push({ q: safe, kind: 'all', strict: false, page: pg });
+  for (const t of toks) for (const pg of [1, 2, 3]) { v.push({ q: t, kind: 'creator', strict: false, page: pg }); v.push({ q: t, kind: 'any', strict: false, page: pg }); }
+  return v;
+}
+async function musicFirst(q){
+  mState = { q, safe: q.replace(/[()"~^:]/g, ' ').replace(/[ ]+/g, ' ').trim(), docs: new Set(), songs: new Set(), queue: null }; mPageNum = 1; mNoMore = false;
+  const rows = await sMusic(q, 1, mState);
+  rows.forEach(r => mState.songs.add(iaSongIdentity(r)));
+  return rows;
+}
+async function musicMore(){
+  if (!mState) return [];
+  if (!mState.queue) mState.queue = mVariants(mState.safe || mState.q);
+  const out = [];
+  for (let step = 0; step < 8 && mState.queue.length && out.length < 30; step++) {
+    const spec = mState.queue.shift();
+    let rows = [];
+    try { rows = await sMusic(spec.q, spec.page, mState, spec); } catch(e) { rows = []; }
+    if (rows.length) out.push.apply(out, rows);
+  }
+  if (!mState.queue.length) mNoMore = true;
+  return out;
+}
+async function loadMoreMusic(){
+  if (mMoreBusy || searchBusy || selectedFav !== null || mode !== 'music') return;
+  if (!mState) { runSearch(); return; }
+  if (mNoMore) { toast('Bu arama için başka şarkı bulunamadı; farklı bir sanatçı ya da şarkı adı deneyin.', 3400); return; }
+  if (!online) { toast('⚠ İnternet bağlantısı yok'); return; }
+  mMoreBusy = true;
+  const btn = document.getElementById('moreMusic'); if (btn) { btn.disabled = true; btn.textContent = '⏳ Daha fazla şarkı aranıyor…'; }
+  try {
+    const more = await musicMore();
+    if (more.length) {
+      res = iaDedupeRows(res.concat(more));
+      saveListCache(); logEv('arama+', 'müzik "' + String(mState.q).slice(0, 24) + '" +' + more.length + ' → ' + res.length);
+      render();
+      $('#status').textContent = res.length + ' parça listelendi' + (mNoMore ? ' · başka kayıt bulunamadı' : ' · daha fazlası için listenin sonundaki ＋ düğmesine basın');
+      toast('＋' + more.length + ' yeni şarkı eklendi', 2200);
+    } else {
+      render();
+      toast('Başka şarkı bulunamadı; farklı bir sanatçı ya da şarkı adı deneyin.', 3600);
+    }
+  } catch(e) {
+    logEv('arama+ hata', errDetail(e));
+    toast('Daha fazla şarkı şu an alınamadı; tekrar deneyin.', 3200);
+    render();
+  } finally { mMoreBusy = false; }
+}
 async function runSearch(){
   clearTimeout(autoSearchTimer);
   if (selectedFav !== null) { render(); return; }
   const q = search.value.trim() || (mode === 'music' ? 'türk' : ''), my = ++sTok;
   if (!online) { $('#status').textContent = '⚠ İnternet bağlantısı yok'; return; }
   searchBusy = true; res = []; $('#status').textContent = ''; render();
-  try { const found = mode === 'music' ? await sMusic(q) : mode === 'list' ? await sList(q) : mode === 'tv' ? await sTV(q, part => { if (my === sTok) { res = part; render(); } }) : await sRadio(q, part => { if (my === sTok) { res = part; render(); } }); if (my !== sTok) return; res = found; searchBusy = false; saveListCache(); }
+  try { const found = mode === 'music' ? await musicFirst(q) : mode === 'list' ? await sList(q) : mode === 'tv' ? await sTV(q, part => { if (my === sTok) { res = part; render(); } }) : await sRadio(q, part => { if (my === sTok) { res = part; render(); } }); if (my !== sTok) return; res = found; searchBusy = false; sRetry = 0; saveListCache(); }
   catch(e) { searchBusy = false; if (my !== sTok) return; logEv('arama-hata', mode + ' ' + errDetail(e)); render();
     if (e && e.needQuery) { $('#status').textContent = 'Şarkı veya sanatçı adı yazın; Müzik sekmesinde yalnızca Türkiye kayıtları aranır.'; return; }
     if (e && e.empty) { $('#status').textContent = 'Henüz liste eklenmedi. ➕ düğmesinden M3U adresi girin.'; return; }
     if (e && e.none) { $('#status').textContent = mode === 'music' ? 'Bu sanatçı veya şarkıyla eşleşen kayıt bulunamadı; ilgisiz sonuç gösterilmedi.' : 'Listede kanal bulunamadı. M3U biçimini (#EXTINF satırları) kontrol edin.'; return; }
+    const srvErr = !e || e.status >= 500 || e.status === 429 || !e.status;
+    if (srvErr && online && sRetry < 2) { sRetry++; logEv('arama-tekrar', mode + ' ' + errDetail(e)); $('#status').textContent = 'Kaynak geçici olarak yanıt vermiyor (' + errDetail(e) + '); yeniden deneniyor…'; render(); setTimeout(() => { if (my === sTok && online) runSearch(); }, 1500 * sRetry); return; }
     $('#status').innerHTML = 'Kaynak şu an yanıt vermiyor (' + esc(errDetail(e)) + '). <button type="button" class="retry" id="retry">↻ Tekrar dene</button>'; return; }
   if (my !== sTok) return;
   logEv('arama', mode + ' "' + q.slice(0, 24) + '" → ' + res.length + ' sonuç ' + memNow()); render(); $('#status').textContent = res.length ? (res.total > res.length ? 'İlk ' + res.length + ' / ' + res.total + ' kanal gösteriliyor. Aramayla daraltın.' : res.length + ' sonuç') : 'Sonuç bulunamadı.';
-  if (mode === 'music') $('#status').textContent = res.length ? res.length + ' parça listelendi.' + (res.total > res.length ? ' Aranan kayıt sayısı: ' + res.total + '.' : '') : 'Türkiye etiketli parça bulunamadı. Sanatçı adını tek başına ya da şarkı adını kısa yazarak yeniden deneyin.';
+  if (mode === 'music') $('#status').textContent = res.length ? res.length + ' parça listelendi' + (mNoMore ? '' : ' · daha fazlası için listenin sonundaki ＋ düğmesine basın') + '.' : 'Türkiye etiketli parça bulunamadı. Sanatçı adını tek başına ya da şarkı adını kısa yazarak yeniden deneyin.';
 }
 function setMode(m){
   clearTimeout(autoSearchTimer);
@@ -2104,7 +2175,7 @@ function setMode(m){
 $('#mTv').onclick = () => setMode('tv'); $('#mRadio').onclick = () => setMode('radio'); $('#mList').onclick = () => setMode('list'); $('#mMusic').onclick = () => setMode('music');
 $('#goBtn').onclick = runSearch;
 $('#status').addEventListener('click', e => { if (e.target.id === 'retry') runSearch(); });
-let rq = 0, autoSearchTimer = null;
+let rq = 0, autoSearchTimer = null, sRetry = 0;
 const searchCharCount = q => q.replace(/[^0-9a-zçğıöşüâîû]/gi, '').length;
 function scheduleAutoSearch(e){
   clearTimeout(autoSearchTimer); sTok++;
@@ -2156,6 +2227,7 @@ function render(){
       const btns = s.k === 'fav' ? '<button type="button" data-a="up">▲</button><button type="button" data-a="down">▼</button><button type="button" class="d" data-a="fav">✕</button>' : '<button type="button" class="' + (fav ? 'f' : '') + '" data-a="fav">' + (fav ? '★' : '☆') + '</button>';
       h += '<div class="row' + (current && current.id === it.id ? ' active' : '') + '" data-id="' + esc(it.id) + '" data-s="' + si + '" data-i="' + i + '"><div class="av" style="background:' + TYPE[it.type].c + '">' + (it.img && OPT.logos ? '<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" data-ab="' + esc(it.ab || '') + '" src="' + esc(it.img) + '">' : esc(it.ab || TYPE[it.type].ico)) + '</div><div class="ri" data-a="play"><div class="rn">' + esc(it.name) + '</div><div class="rs">' + TYPE[it.type].ico + ' ' + (deadIds.has(it.id) ? '⚠ açılamadı · ' : '') + esc(it.sub || '') + '</div></div><div class="rb">' + btns + '</div></div>';
     });
+    if (mode === 'music' && s.k === 'res' && s.items.length) h += '<button type="button" class="btn gray morebtn" id="moreMusic"' + (mNoMore ? ' disabled' : '') + '>' + (mNoMore ? 'Başka kayıt bulunamadı' : '＋ Daha fazla şarkı getir') + '</button>';
   });
   if (busyGhost) h = busyGhost + h;
   if ($('#favs') && $('#favs').classList.contains('show')) fvRender();
@@ -2163,6 +2235,7 @@ function render(){
   L.querySelectorAll('.av img').forEach(im => im.addEventListener('error', () => im.replaceWith(document.createTextNode(im.dataset.ab || ''))));
 }
 $('#list').addEventListener('click', e => {
+  if (e.target.closest && e.target.closest('#moreMusic')) { loadMoreMusic(); return; }
   const row = e.target.closest('.row'); if (!row) return;
   const s = sections[+row.dataset.s], it = s && s.items[+row.dataset.i]; if (!it) return;
   const a = (e.target.closest('[data-a]') || {dataset:{}}).dataset.a;
@@ -2632,7 +2705,7 @@ function applyUpdate(force){
 const updSet = $('#updSet');
 $('#updBtn').onclick = () => {
   $('#updUrl').value = UPD.url; $('#o_logos').checked = OPT.logos; $('#o_ms').checked = OPT.ms; $('#u_check').checked = UPD.check; $('#u_apply').checked = UPD.apply;
-  const builtinVersion = '2026.11.27.50';
+  const builtinVersion = '2026.11.27.53';
   $('#updRemove').textContent = '↺ Yerleşik sürümü yükle (' + builtinVersion + ')';
   $('#updInfo').textContent = 'Yerleşik sürüm: ' + builtinVersion + ' · Sürüm: ' + APP_VERSION + ' · kaynak: ' + srcLabel() + (UPD.last ? ' · son kontrol: ' + new Date(UPD.last).toLocaleString('tr-TR') : '');
   updMsg(pendUpd ? '⬇ Yeni sürüm hazır: ' + pendUpd.ver : ''); $('#updGo').disabled = !pendUpd; updSet.classList.add('show'); kbT = $('#updUrl');
@@ -2673,9 +2746,9 @@ $('#updateResultInstall').onclick = () => { $('#updateResultModal').classList.re
 $('#updGo').onclick = () => applyUpdate(true);
 $('#updGo2').onclick = () => applyUpdate(true); $('#updX').onclick = () => { $('#updbar').hidden = true; };
 $('#updRemove').onclick = async () => {
-  $('#updRemove').disabled = true; setProg(null, 'Yerleşik sürüm 2026.11.27.50 indiriliyor…', true);
+  $('#updRemove').disabled = true; setProg(null, 'Yerleşik sürüm 2026.11.27.53 indiriliyor…', true);
   try {
-    const target = new URL('yerlesik.html', location.href); target.searchParams.set('v', '2026.11.27.50');
+    const target = new URL('yerlesik.html', location.href); target.searchParams.set('v', '2026.11.27.53');
     const response = await fetch(target.href, {cache:'no-store'});
     if (!response.ok) throw new Error('Yerleşik dosya bulunamadı (HTTP ' + response.status + '). Üç dosyayı birlikte yükleyin.');
     let html = '', got = 0; const total = +response.headers.get('content-length') || 0;
@@ -2686,7 +2759,7 @@ $('#updRemove').onclick = async () => {
       } html += decoder.decode();
     } else html = await response.text();
     const version = (html.match(/<meta name="app-version" content="([^"]+)"/) || [])[1];
-    if (version !== '2026.11.27.50' || !html.includes('window.__ready = true')) throw new Error('Yerleşik dosyanın sürümü 2026.11.27.50 değil. Paketteki yerlesik.html dosyasını yükleyin.');
+    if (version !== '2026.11.27.53' || !html.includes('window.__ready = true')) throw new Error('Yerleşik dosyanın sürümü 2026.11.27.53 değil. Paketteki yerlesik.html dosyasını yükleyin.');
     ['halil_tv_app_html', 'halil_tv_app_ver', 'halil_tv_booting'].forEach(k => localStorage.removeItem(k));
     sessionStorage.removeItem('halil_tv_bootdone'); sessionStorage.setItem('halil_tv_install_target', version);
     const o = JSON.parse(LS.get('halil_tv_upd') || '{}'); o.apply = false; LS.set('halil_tv_upd', JSON.stringify(o));
@@ -2850,17 +2923,20 @@ async function fetchDaily(force){
   try {
     let lastErr = null;
     for (const base of DAILY_SRC) {
-      const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      const tm = ctl ? setTimeout(() => { try { ctl.abort(); } catch(e){} }, 15000) : null;
-      try {
-        const r = await fetch(base, ctl ? { signal: ctl.signal, headers: { 'Accept': 'text/plain' } } : {});
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        const p = parseDiyanet(await r.text());
-        if (!p || (!p.verse && !p.hadith)) throw new Error('içerik bulunamadı');
-        p.day = today; dailyState.item = p; saveDaily();
-        logEv('günlük', 'Diyanet içeriği alındı ' + memNow());
-        return p;
-      } catch(e) { lastErr = e; } finally { if (tm) clearTimeout(tm); }
+      for (let k = 0; k < 2; k++) {
+        const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        const tm = ctl ? setTimeout(() => { try { ctl.abort(); } catch(e){} }, 15000) : null;
+        try {
+          const r = await fetch(base, ctl ? { signal: ctl.signal, headers: { 'Accept': 'text/plain' } } : {});
+          if (!r.ok) { const er = new Error('HTTP ' + r.status); er.status = r.status; throw er; }
+          const p = parseDiyanet(await r.text());
+          if (!p || (!p.verse && !p.hadith)) throw new Error('içerik bulunamadı');
+          p.day = today; dailyState.item = p; saveDaily();
+          logEv('günlük', 'Diyanet içeriği alındı ' + memNow());
+          return p;
+        } catch(e) { lastErr = e; } finally { if (tm) clearTimeout(tm); }
+        await new Promise(r => setTimeout(r, 900));
+      }
     }
     logEv('günlük-hata', errDetail ? errDetail(lastErr) : String(lastErr));
     throw lastErr || new Error('alınamadı');
