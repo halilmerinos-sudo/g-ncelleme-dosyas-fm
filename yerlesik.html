@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1426">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
-<meta name="app-version" content="2026.11.27.54">
+<meta name="app-version" content="2026.11.27.55">
 <script>
 // Kendini güncelleme: kayıtlı (indirilmiş) sürüm bu dosyadakinden yeniyse onu çalıştırır; açılmazsa 9 sn sonra eski sürüme döner.
 (function(){
@@ -1372,7 +1372,7 @@ html[data-theme] .tv.full video{position:absolute!important;inset:0!important;wi
 html[data-theme] .tv.full .fsui{position:absolute!important;inset:0!important}
 .morebtn{display:block;width:100%;margin:10px 0 6px;padding:14px 12px;font-size:16px;font-weight:800}
 </style>
-<style id="v54css">
+<style id="v55css">
 /* ===== v54 · 3 yeni tasarım (SES VE EKRAN · YAYIN+ · MEDYA 360) — mevcut temalar korunur ===== */
 
 /* ---- 17 · SES VE EKRAN: sol dikey menü · üst arama · kahraman oynatıcı · sağ kanal/radyo paneli · alttan ses barı ---- */
@@ -1557,6 +1557,9 @@ html[data-theme=medya360] .concept-transport input[type=range]::-moz-range-thumb
 @media(max-width:650px){
  html[data-theme=sesekran] .concept-transport,html[data-theme=medya360] .concept-transport{grid-template-areas:none!important;grid-template-columns:auto 1fr!important}
  html[data-theme=yayinplus] .concept-shell,html[data-theme=medya360] .concept-shell{grid-template-columns:1fr!important}
+ html[data-theme=yayinplus] .concept-transport{grid-template-columns:auto minmax(0,1fr)!important;gap:6px;padding:8px 10px}
+ html[data-theme=yayinplus] .concept-transport :is(.seekrow,.vol,.controls){min-width:0}
+ html[data-theme=yayinplus] .concept-transport .seekrow{grid-column:1/-1!important}
 }
 html[data-theme=sesekran] .concept-transport .vol input,html[data-theme=medya360] .concept-transport .vol input,html[data-theme=yayinplus] .concept-transport .vol input{flex:1 1 auto;width:auto;min-width:0}
 html[data-theme=sesekran] .concept-transport .vol b,html[data-theme=medya360] .concept-transport .vol b,html[data-theme=yayinplus] .concept-transport .vol b{flex:0 0 auto;font-size:10px;min-width:24px;text-align:right}
@@ -1701,7 +1704,7 @@ html[data-theme=sesekran] .concept-transport .vol b,html[data-theme=medya360] .c
   <button type="button" class="btn" id="updSave">Kaydet</button>
   <button type="button" class="btn gray" id="updCheck">🔍 Şimdi kontrol et</button>
   <button type="button" class="btn" id="updGo" disabled>⬇ Yeni sürümü yükle</button>
-  <button type="button" class="btn gray" id="updRemove">↺ Yerleşik sürümü yükle (2026.11.27.54)</button>
+  <button type="button" class="btn gray" id="updRemove">↺ Yerleşik sürümü yükle (2026.11.27.55)</button>
   <button type="button" class="btn gray" id="updClose">Kapat</button>
  </div>
 </div>
@@ -1810,7 +1813,7 @@ function logEv(k, m){
 const memNow = () => (performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + 'MB' : '');
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button,.row,[data-a]'); if (t) logEv('tık', t.id ? '#' + t.id : (t.dataset && t.dataset.a ? 'satır:' + t.dataset.a : String(t.className).slice(0, 18))); }, true);
 logEv('açılış', 'hafif=' + (LITE ? 1 : 0) + ' logo=' + (OPT.logos ? 1 : 0) + ' ms=' + (OPT.ms ? 1 : 0) + ' · sayfa açıldı · tür=' + ((performance.getEntriesByType && (performance.getEntriesByType('navigation')[0] || {}).type) || '?') + ' · ' + document.visibilityState + (navigator.deviceMemory ? ' · ' + navigator.deviceMemory + 'GB' : '') + (memNow() ? ' · ' + memNow() : ''));
-window.addEventListener('pagehide', e => logEv('pagehide', 'sayfa kapandı/yönlendirildi' + (e.persisted ? ' (önbelleğe)' : '') + ' ' + memNow()));
+window.addEventListener('pagehide', e => { let d = ''; try { d = (current ? ' · ' + String(current.name).slice(0, 22) : '') + ' · görünür=' + document.visibilityState; } catch(_e){} logEv('pagehide', 'sayfa kapandı/yönlendirildi' + (e.persisted ? ' (önbelleğe)' : '') + ' ' + memNow() + d); });
 window.addEventListener('pageshow', e => { if (e.persisted) logEv('pageshow', 'önbellekten geri geldi'); });
 document.addEventListener('visibilitychange', () => logEv('görünürlük', document.visibilityState));
 document.addEventListener('freeze', () => logEv('freeze', 'sayfa donduruldu'));
@@ -1937,7 +1940,7 @@ function showNow(){
 let stallSince = 0, stallRecoveries = 0, resumeAt = 0;
 let bufferSeconds = Math.max(20,Math.min(60,+LS.get('halil_tv_buffer_seconds') || (LITE?20:40)));
 let skipDir = 0, skipLeft = 0;
-function playItem(it, list, i, keep){ stallRecoveries=0; stallSince=0; resumeAt=0; if (!keep) skipDir = 0; if (list) { queue = list; qIdx = i; } current = it; if (typeof histAdd === 'function') histAdd(it); if(it.type === 'tv' && svOn && !svPrev) svHide(); try { LS.set('halil_tv_last', JSON.stringify(it)); } catch(e){} logEv('oynat', it.name + ' @ ' + hostOf(it.src && it.src[0] || '')); srcIdx = 0; showNow(); loadStream(); ensureArtwork([it]); }
+function playItem(it, list, i, keep){ try { altTried.delete(it.id); } catch(e){} stallRecoveries=0; stallSince=0; resumeAt=0; if (!keep) skipDir = 0; if (list) { queue = list; qIdx = i; } current = it; if (typeof histAdd === 'function') histAdd(it); if(it.type === 'tv' && svOn && !svPrev) svHide(); try { LS.set('halil_tv_last', JSON.stringify(it)); } catch(e){} logEv('oynat', it.name + ' @ ' + hostOf(it.src && it.src[0] || '')); srcIdx = 0; showNow(); loadStream(); ensureArtwork([it]); }
 function loadStream(){
   const it = current; if (!it || !it.src || !it.src.length) return;
   destroy(); stallSince=0; const my = token;
@@ -1959,15 +1962,44 @@ function loadStream(){
   } else { video.src = url; video.play().catch(() => {}); }
   video.onerror = fail; setPlaying(true);
 }
-function tryNext(){
-  const it = current; if (!it) return;
-  if (srcIdx < it.src.length - 1) { srcIdx++; return loadStream(); }
+const altTried = new Set();
+function failDone(it){
   destroy(); setPlaying(false); $('#live').textContent = 'HATA'; deadIds.add(it.id); render();
   toast('"' + it.name + '" açılamadı (yayın kapalı olabilir ya da biçimi bu tarayıcıda desteklenmiyor). Sonrakini deneyin.', 4500);
   if (skipDir && queue.length > 1) {
     if (skipLeft > 0) { skipLeft--; setTimeout(() => { if (current === it && !hls && !video.getAttribute('src')) step(skipDir, true); }, 800); }
     else toast('Art arda 5 kanal açılamadı. Bağlantıyı kontrol edin.', 4000);
   }
+}
+function radioAlt(it){
+  if (it.type !== 'radio' || altTried.has(it.id)) return false;
+  altTried.add(it.id);
+  const nm = String(it.name || '').replace(/\s+/g, ' ').trim(); if (!nm) return false;
+  $('#live').textContent = 'YEDEK ARANIYOR';
+  (async () => {
+    try {
+      const res = await rb('/json/stations/search?name=' + encodeURIComponent(nm) + '&limit=20');
+      const have = new Set(it.src || []), cands = [];
+      (res || []).forEach(s => {
+        const u = s.url_resolved || s.url; if (!u || !okUrl(u) || have.has(u) || +s.ssl_error === 1) return;
+        const cd = String(s.codec || '').toUpperCase(), mime = CODEC_MIME[cd];
+        cands.push({u, sc: (cd === 'MP3' ? 3 : 0) + (mime && video.canPlayType(mime) ? 2 : 0) + (+s.lastcheckok ? 2 : 0) + (+s.votes ? 1 : 0)});
+      });
+      cands.sort((a, b) => b.sc - a.sc);
+      const pick = cands.slice(0, 3).map(c => c.u);
+      if (!pick.length || current !== it) { if (current === it) failDone(it); return; }
+      it.src = (it.src || []).concat(pick); srcIdx = it.src.length - pick.length;
+      logEv('yedek-yayın', it.name + ' · ' + pick.length + ' yedek kaynak');
+      loadStream();
+    } catch(e) { if (current === it) failDone(it); }
+  })();
+  return true;
+}
+function tryNext(){
+  const it = current; if (!it) return;
+  if (srcIdx < it.src.length - 1) { srcIdx++; return loadStream(); }
+  if (radioAlt(it)) return;
+  failDone(it);
 }
 video.addEventListener('playing', () => { stallSince=0; if (current) deadIds.delete(current.id); loading(false); setPlaying(true); $('#live').textContent = 'CANLI'; try { LS.set('halil_tv_play_at', String(Date.now())); } catch(e){} });
 video.addEventListener('waiting', () => { if (current) {loading(true);if(!stallSince)stallSince=Date.now();} });
@@ -2244,7 +2276,7 @@ async function sList(q){
   return tvFilter(map, toks, 'my_', 'Listem', 200);
 }
 const RB = ['https://de1.api.radio-browser.info', 'https://de2.api.radio-browser.info', 'https://nl1.api.radio-browser.info', 'https://at1.api.radio-browser.info', 'https://all.api.radio-browser.info'];
-async function rb(path){ let err; const st = Math.floor(Math.random() * RB.length); for (let k = 0; k < RB.length; k++) { const b = RB[(st + k) % RB.length]; try { return await getJSON(b + path, 8000, 1); } catch(e){ err = e; } } throw err; }
+async function rb(path){ let err; const sv = LS.get('halil_tv_rb') || ''; let st = RB.indexOf(sv); if (st < 0) st = Math.floor(Math.random() * RB.length); for (let k = 0; k < RB.length; k++) { const b = RB[(st + k) % RB.length]; try { const r = await getJSON(b + path, 8000, 1); if (b !== sv) LS.set('halil_tv_rb', b); return r; } catch(e){ err = e; } } throw err; }
 const CODEC_MIME = {MP3:'audio/mpeg', AAC:'audio/aac', 'AAC+':'audio/aac', OGG:'audio/ogg', FLAC:'audio/flac'};
 function stationScore(u, s){
   let x; try { x = new URL(u); } catch(e) { return -9; }
@@ -2904,7 +2936,7 @@ function applyUpdate(force){
 const updSet = $('#updSet');
 $('#updBtn').onclick = () => {
   $('#updUrl').value = UPD.url; $('#o_logos').checked = OPT.logos; $('#o_ms').checked = OPT.ms; $('#u_check').checked = UPD.check; $('#u_apply').checked = UPD.apply;
-  const builtinVersion = '2026.11.27.54';
+  const builtinVersion = '2026.11.27.55';
   $('#updRemove').textContent = '↺ Yerleşik sürümü yükle (' + builtinVersion + ')';
   $('#updInfo').textContent = 'Yerleşik sürüm: ' + builtinVersion + ' · Sürüm: ' + APP_VERSION + ' · kaynak: ' + srcLabel() + (UPD.last ? ' · son kontrol: ' + new Date(UPD.last).toLocaleString('tr-TR') : '');
   updMsg(pendUpd ? '⬇ Yeni sürüm hazır: ' + pendUpd.ver : ''); $('#updGo').disabled = !pendUpd; updSet.classList.add('show'); kbT = $('#updUrl');
@@ -2945,9 +2977,9 @@ $('#updateResultInstall').onclick = () => { $('#updateResultModal').classList.re
 $('#updGo').onclick = () => applyUpdate(true);
 $('#updGo2').onclick = () => applyUpdate(true); $('#updX').onclick = () => { $('#updbar').hidden = true; };
 $('#updRemove').onclick = async () => {
-  $('#updRemove').disabled = true; setProg(null, 'Yerleşik sürüm 2026.11.27.54 indiriliyor…', true);
+  $('#updRemove').disabled = true; setProg(null, 'Yerleşik sürüm 2026.11.27.55 indiriliyor…', true);
   try {
-    const target = new URL('yerlesik.html', location.href); target.searchParams.set('v', '2026.11.27.54');
+    const target = new URL('yerlesik.html', location.href); target.searchParams.set('v', '2026.11.27.55');
     const response = await fetch(target.href, {cache:'no-store'});
     if (!response.ok) throw new Error('Yerleşik dosya bulunamadı (HTTP ' + response.status + '). Üç dosyayı birlikte yükleyin.');
     let html = '', got = 0; const total = +response.headers.get('content-length') || 0;
@@ -2958,7 +2990,7 @@ $('#updRemove').onclick = async () => {
       } html += decoder.decode();
     } else html = await response.text();
     const version = (html.match(/<meta name="app-version" content="([^"]+)"/) || [])[1];
-    if (version !== '2026.11.27.54' || !html.includes('window.__ready = true')) throw new Error('Yerleşik dosyanın sürümü 2026.11.27.54 değil. Paketteki yerlesik.html dosyasını yükleyin.');
+    if (version !== '2026.11.27.55' || !html.includes('window.__ready = true')) throw new Error('Yerleşik dosyanın sürümü 2026.11.27.55 değil. Paketteki yerlesik.html dosyasını yükleyin.');
     ['halil_tv_app_html', 'halil_tv_app_ver', 'halil_tv_booting'].forEach(k => localStorage.removeItem(k));
     sessionStorage.removeItem('halil_tv_bootdone'); sessionStorage.setItem('halil_tv_install_target', version);
     const o = JSON.parse(LS.get('halil_tv_upd') || '{}'); o.apply = false; LS.set('halil_tv_upd', JSON.stringify(o));
